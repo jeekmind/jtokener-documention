@@ -1,598 +1,303 @@
 {
-    "openapi": "3.1.0",
-    "servers": [
-        {
-            "url": "https://tokener.jeekmind.com"
-        }
-    ],
-    "security": [
-        {
-            "bearerAuth": []
-        }
-    ],
-    "info": {
-        "title": "ZY Seedance 2.5",
-        "version": "1.0.0",
-        "description": "JSON 异步视频生成接口。响应字段按任务状态区分。"
-    },
+    "openapi"   : "3.1.0",
+    "servers"   : [ {"url": "https://tokener.jeekmind.com"} ],
+    "security"  : [ {"bearerAuth": []} ],
+    "info"      : {"title": "ZY Seedance 2.5", "version": "1.0.0", "description": "JSON 异步视频生成接口。响应字段按任务状态区分。"},
     "components": {
-        "securitySchemes": {
-            "bearerAuth": {
-                "type": "http",
-                "scheme": "bearer",
-                "description": "技元 API 密钥"
-            }
-        },
-        "schemas": {
-            "VideoTaskGenerating": {
+        "securitySchemes": { "bearerAuth": {"type": "http", "scheme": "bearer", "description": "技元 API 密钥"} },
+        "schemas"        : {
+            "VideoTaskGenerating"   : {
                 "title": "生成中",
                 "type": "object",
-                "required": [
-                    "id",
-                    "object",
-                    "model",
-                    "status",
-                    "progress",
-                    "created_at",
-                    "error"
-                ],
+                "required": ["id", "object", "model", "status", "progress", "created_at", "error"],
                 "properties": {
                     "final_cost": {
-                        "type": "null",
+                        "type"       : "null",
                         "description": "仅 GET /v1/videos/{id} 查询响应返回。任务未完成、失败或状态未知时为 null；null 不表示免费。"
                     },
-                    "id": {
-                        "type": "string",
-                        "description": "任务 ID，用于后续查询和下载"
-                    },
-                    "object": {
-                        "const": "video",
-                        "type": "string"
-                    },
-                    "model": {
-                        "type": "string",
-                        "description": "客户端请求的模型名称"
-                    },
-                    "status": {
-                        "type": "string",
-                        "enum": [
-                            "queued",
-                            "in_progress"
-                        ]
-                    },
-                    "progress": {
-                        "type": "integer",
-                        "description": "任务进度；完成时为 100"
-                    },
-                    "created_at": {
-                        "type": "integer",
-                        "description": "任务创建时间，Unix 秒级时间戳"
-                    },
-                    "error": {
-                        "type": "null",
-                        "description": "无错误时返回 null"
-                    }
+                    "id"        : {"type": "string", "description": "任务 ID，用于后续查询和下载"},
+                    "object"    : {"const": "video", "type": "string"},
+                    "model"     : {"type": "string", "description": "客户端请求的模型名称"},
+                    "status"    : { "type": "string", "enum": ["queued", "in_progress"] },
+                    "progress"  : {"type": "integer", "description": "任务进度；完成时为 100"},
+                    "created_at": {"type": "integer", "description": "任务创建时间，Unix 秒级时间戳"},
+                    "error"     : {"type": "null", "description": "无错误时返回 null"}
                 },
                 "not": {
                     "anyOf": [
-                        {
-                            "required": [
-                                "url_path"
-                            ]
-                        },
-                        {
-                            "required": [
-                                "url"
-                            ]
-                        },
-                        {
-                            "required": [
-                                "url_path_last_frame"
-                            ]
-                        },
-                        {
-                            "required": [
-                                "url_last_frame"
-                            ]
-                        }
+                        { "required": ["url_path"           ] },
+                        { "required": ["url"                ] },
+                        { "required": ["url_path_last_frame"] },
+                        { "required": ["url_last_frame"     ] }
                     ]
                 },
                 "additionalProperties": true,
                 "examples": [
                     {
-                        "id": "video_example",
-                        "object": "video",
-                        "model": "zy-doubao-seedance-2-5-260628",
-                        "status": "in_progress",
-                        "progress": 0,
+                        "id"        : "video_example",
+                        "object"    : "video",
+                        "model"     : "zy-doubao-seedance-2-5-260628",
+                        "status"    : "in_progress",
+                        "progress"  : 0,
                         "created_at": 1793851200,
-                        "error": null
+                        "error"     : null
                     }
                 ]
             },
-            "VideoTaskCompleted": {
-                "title": "成功",
-                "type": "object",
-                "required": [
-                    "id",
-                    "object",
-                    "model",
-                    "status",
-                    "progress",
-                    "created_at",
-                    "error",
-                    "completed_at",
-                    "url_path"
+            "VideoTaskCompleted"    : {
+                "title"               : "成功",
+                "type"                : "object",
+                "required"            : [
+                    "id",           "object",       "model",        "status",       "progress",     "created_at",
+                    "error",        "completed_at", "url_path"
                 ],
-                "properties": {
-                    "final_cost": {
-                        "type": [
-                            "number",
-                            "null"
-                        ],
+                "properties"          : {
+                    "final_cost"  : {
+                        "type": ["number", "null"],
                         "description": "仅 GET /v1/videos/{id} 查询响应返回。本次任务的最终费用，单位为人民币元。任务完成且费用可用时为非负数，否则为 null；null 不表示免费。",
                         "minimum": 0
                     },
-                    "id": {
-                        "type": "string",
-                        "description": "任务 ID，用于后续查询和下载"
-                    },
-                    "object": {
-                        "const": "video",
-                        "type": "string"
-                    },
-                    "model": {
-                        "type": "string",
-                        "description": "客户端请求的模型名称"
-                    },
-                    "status": {
-                        "type": "string",
-                        "enum": [
-                            "completed"
-                        ]
-                    },
-                    "progress": {
-                        "type": "integer",
-                        "description": "任务进度；完成时为 100"
-                    },
-                    "created_at": {
-                        "type": "integer",
-                        "description": "任务创建时间，Unix 秒级时间戳"
-                    },
-                    "completed_at": {
-                        "type": "integer",
-                        "description": "完成时间，Unix 秒级时间戳"
-                    },
-                    "error": {
-                        "type": "null",
-                        "description": "成功时固定为 null"
-                    },
-                    "url_path": {
-                        "type": "string",
-                        "format": "uri-reference",
-                        "pattern": "^/v1/videos/[^/]+/content$",
+                    "id"          : {"type": "string", "description": "任务 ID，用于后续查询和下载"},
+                    "object"      : {"const": "video", "type": "string"},
+                    "model"       : {"type": "string", "description": "客户端请求的模型名称"},
+                    "status"      : { "type": "string", "enum": ["completed"] },
+                    "progress"    : {"type": "integer", "description": "任务进度；完成时为 100"},
+                    "created_at"  : {"type": "integer", "description": "任务创建时间，Unix 秒级时间戳"},
+                    "completed_at": {"type": "integer", "description": "完成时间，Unix 秒级时间戳"},
+                    "error"       : {"type": "null", "description": "成功时固定为 null"},
+                    "url_path"    : {
+                        "type"       : "string",
+                        "format"     : "uri-reference",
+                        "pattern"    : "^/v1/videos/[^/]+/content$",
                         "description": "主视频下载相对路径。拼接 API 服务地址，并携带提交时的同一技元 API 密钥下载。"
                     }
                 },
                 "additionalProperties": true,
-                "examples": [
+                "examples"            : [
                     {
-                        "id": "video_example",
-                        "object": "video",
-                        "model": "zy-doubao-seedance-2-5-260628",
-                        "status": "completed",
-                        "progress": 100,
-                        "created_at": 1793851200,
-                        "error": null,
+                        "id"          : "video_example",
+                        "object"      : "video",
+                        "model"       : "zy-doubao-seedance-2-5-260628",
+                        "status"      : "completed",
+                        "progress"    : 100,
+                        "created_at"  : 1793851200,
+                        "error"       : null,
                         "completed_at": 1793851260,
-                        "url_path": "/v1/videos/video_example/content"
+                        "url_path"    : "/v1/videos/video_example/content"
                     }
                 ]
             },
-            "VideoTaskFailed": {
+            "VideoTaskFailed"       : {
                 "title": "错误",
                 "type": "object",
-                "required": [
-                    "id",
-                    "object",
-                    "model",
-                    "status",
-                    "progress",
-                    "created_at",
-                    "error"
-                ],
+                "required": ["id", "object", "model", "status", "progress", "created_at", "error"],
                 "properties": {
                     "final_cost": {
-                        "type": "null",
+                        "type"       : "null",
                         "description": "仅 GET /v1/videos/{id} 查询响应返回。任务未完成、失败或状态未知时为 null；null 不表示免费。"
                     },
-                    "id": {
-                        "type": "string",
-                        "description": "任务 ID，用于后续查询和下载"
-                    },
-                    "object": {
-                        "const": "video",
-                        "type": "string"
-                    },
-                    "model": {
-                        "type": "string",
-                        "description": "客户端请求的模型名称"
-                    },
-                    "status": {
-                        "type": "string",
-                        "enum": [
-                            "failed"
-                        ]
-                    },
-                    "progress": {
-                        "type": "integer",
-                        "description": "任务进度；完成时为 100"
-                    },
-                    "created_at": {
-                        "type": "integer",
-                        "description": "任务创建时间，Unix 秒级时间戳"
-                    },
-                    "error": {
-                        "type": [
-                            "object",
-                            "null"
-                        ],
-                        "description": "有失败原因时返回包含 message 的对象，否则为 null",
-                        "required": [
-                            "message"
-                        ],
-                        "properties": {
-                            "message": {
-                                "type": "string",
-                                "description": "任务失败原因"
-                            }
-                        },
+                    "id"        : {"type": "string", "description": "任务 ID，用于后续查询和下载"},
+                    "object"    : {"const": "video", "type": "string"},
+                    "model"     : {"type": "string", "description": "客户端请求的模型名称"},
+                    "status"    : { "type": "string", "enum": ["failed"] },
+                    "progress"  : {"type": "integer", "description": "任务进度；完成时为 100"},
+                    "created_at": {"type": "integer", "description": "任务创建时间，Unix 秒级时间戳"},
+                    "error"     : {
+                        "type"                : ["object", "null"],
+                        "description"         : "有失败原因时返回包含 message 的对象，否则为 null",
+                        "required"            : ["message"],
+                        "properties"          : { "message": {"type": "string", "description": "任务失败原因"} },
                         "additionalProperties": false
                     }
                 },
                 "not": {
                     "anyOf": [
-                        {
-                            "required": [
-                                "url_path"
-                            ]
-                        },
-                        {
-                            "required": [
-                                "url"
-                            ]
-                        },
-                        {
-                            "required": [
-                                "url_path_last_frame"
-                            ]
-                        },
-                        {
-                            "required": [
-                                "url_last_frame"
-                            ]
-                        }
+                        { "required": ["url_path"           ] },
+                        { "required": ["url"                ] },
+                        { "required": ["url_path_last_frame"] },
+                        { "required": ["url_last_frame"     ] }
                     ]
                 },
                 "additionalProperties": true,
                 "examples": [
                     {
-                        "id": "video_example",
-                        "object": "video",
-                        "model": "zy-doubao-seedance-2-5-260628",
-                        "status": "failed",
-                        "progress": 0,
+                        "id"        : "video_example",
+                        "object"    : "video",
+                        "model"     : "zy-doubao-seedance-2-5-260628",
+                        "status"    : "failed",
+                        "progress"  : 0,
                         "created_at": 1793851200,
-                        "error": {
-                            "message": "视频生成失败，请检查输入素材后重试"
-                        }
+                        "error"     : {"message": "视频生成失败，请检查输入素材后重试"}
                     }
                 ]
             },
-            "VideoTaskUnknown": {
+            "VideoTaskUnknown"      : {
                 "title": "状态未知",
                 "type": "object",
-                "required": [
-                    "id",
-                    "object",
-                    "model",
-                    "status",
-                    "progress",
-                    "created_at",
-                    "error"
-                ],
+                "required": ["id", "object", "model", "status", "progress", "created_at", "error"],
                 "properties": {
                     "final_cost": {
-                        "type": "null",
+                        "type"       : "null",
                         "description": "仅 GET /v1/videos/{id} 查询响应返回。任务未完成、失败或状态未知时为 null；null 不表示免费。"
                     },
-                    "id": {
-                        "type": "string",
-                        "description": "任务 ID，用于后续查询和下载"
-                    },
-                    "object": {
-                        "const": "video",
-                        "type": "string"
-                    },
-                    "model": {
-                        "type": "string",
-                        "description": "客户端请求的模型名称"
-                    },
-                    "status": {
-                        "type": "string",
-                        "enum": [
-                            "unknown"
-                        ]
-                    },
-                    "progress": {
-                        "type": "integer",
-                        "description": "任务进度；完成时为 100"
-                    },
-                    "created_at": {
-                        "type": "integer",
-                        "description": "任务创建时间，Unix 秒级时间戳"
-                    },
-                    "error": {
-                        "type": [
-                            "object",
-                            "null"
-                        ],
-                        "description": "有失败原因时返回包含 message 的对象，否则为 null",
-                        "required": [
-                            "message"
-                        ],
-                        "properties": {
-                            "message": {
-                                "type": "string",
-                                "description": "任务失败原因"
-                            }
-                        },
+                    "id"        : {"type": "string", "description": "任务 ID，用于后续查询和下载"},
+                    "object"    : {"const": "video", "type": "string"},
+                    "model"     : {"type": "string", "description": "客户端请求的模型名称"},
+                    "status"    : { "type": "string", "enum": ["unknown"] },
+                    "progress"  : {"type": "integer", "description": "任务进度；完成时为 100"},
+                    "created_at": {"type": "integer", "description": "任务创建时间，Unix 秒级时间戳"},
+                    "error"     : {
+                        "type"                : ["object", "null"],
+                        "description"         : "有失败原因时返回包含 message 的对象，否则为 null",
+                        "required"            : ["message"],
+                        "properties"          : { "message": {"type": "string", "description": "任务失败原因"} },
                         "additionalProperties": false
                     }
                 },
                 "not": {
                     "anyOf": [
-                        {
-                            "required": [
-                                "url_path"
-                            ]
-                        },
-                        {
-                            "required": [
-                                "url"
-                            ]
-                        },
-                        {
-                            "required": [
-                                "url_path_last_frame"
-                            ]
-                        },
-                        {
-                            "required": [
-                                "url_last_frame"
-                            ]
-                        }
+                        { "required": ["url_path"           ] },
+                        { "required": ["url"                ] },
+                        { "required": ["url_path_last_frame"] },
+                        { "required": ["url_last_frame"     ] }
                     ]
                 },
                 "additionalProperties": true,
                 "examples": [
                     {
-                        "id": "video_example",
-                        "object": "video",
-                        "model": "zy-doubao-seedance-2-5-260628",
-                        "status": "unknown",
-                        "progress": 0,
+                        "id"        : "video_example",
+                        "object"    : "video",
+                        "model"     : "zy-doubao-seedance-2-5-260628",
+                        "status"    : "unknown",
+                        "progress"  : 0,
                         "created_at": 1793851200,
-                        "error": {
-                            "message": "暂时无法确定任务状态，请稍后查询"
-                        }
+                        "error"     : {"message": "暂时无法确定任务状态，请稍后查询"}
                     }
                 ]
             },
-            "VideoTask": {
+            "VideoTask"             : {
                 "title": "视频任务响应",
                 "oneOf": [
-                    {
-                        "$ref": "#/components/schemas/VideoTaskGenerating"
-                    },
-                    {
-                        "$ref": "#/components/schemas/VideoTaskCompleted"
-                    },
-                    {
-                        "$ref": "#/components/schemas/VideoTaskFailed"
-                    },
-                    {
-                        "$ref": "#/components/schemas/VideoTaskUnknown"
-                    }
+                    {"$ref": "#/components/schemas/VideoTaskGenerating"},
+                    {"$ref": "#/components/schemas/VideoTaskCompleted" },
+                    {"$ref": "#/components/schemas/VideoTaskFailed"    },
+                    {"$ref": "#/components/schemas/VideoTaskUnknown"   }
                 ]
             },
             "VideoGenerationRequest": {
-                "title": "ZY Seedance 2.5 请求",
-                "type": "object",
+                "title"               : "ZY Seedance 2.5 请求",
+                "type"                : "object",
                 "additionalProperties": false,
-                "required": [
-                    "model"
-                ],
-                "properties": {
-                    "model": {
-                        "type": "string",
+                "required"            : ["model"],
+                "properties"          : {
+                    "model"           : {
+                        "type"       : "string",
                         "description": "模型调用名",
-                        "minLength": 1,
-                        "pattern": "\\S",
-                        "enum": [
-                            "zy-doubao-seedance-2-5-260628"
-                        ]
+                        "minLength"  : 1,
+                        "pattern"    : "\\S",
+                        "enum"       : ["zy-doubao-seedance-2-5-260628"]
                     },
-                    "prompt": {
-                        "type": "string",
-                        "minLength": 1,
-                        "pattern": "\\S",
+                    "prompt"          : {
+                        "type"       : "string",
+                        "minLength"  : 1,
+                        "pattern"    : "\\S",
                         "description": "非空且不能仅包含空白字符的视频描述"
                     },
-                    "seconds": {
-                        "type": "integer",
-                        "minimum": 4,
-                        "maximum": 15,
-                        "default": 4,
+                    "seconds"         : {
+                        "type"       : "integer",
+                        "minimum"    : 4,
+                        "maximum"    : 15,
+                        "default"    : 4,
                         "description": "输出时长，整数 4–15 秒，默认 4；不支持 -1 智能时长。"
                     },
-                    "resolution": {
-                        "type": "string",
+                    "resolution"      : {
+                        "type"       : "string",
                         "description": "输出分辨率，p 使用小写、K 使用大写；默认 720p。",
-                        "enum": [
-                            "720p",
-                            "1080p",
-                            "4K"
-                        ],
-                        "default": "720p"
+                        "enum"       : ["720p", "1080p", "4K"],
+                        "default"    : "720p"
                     },
-                    "aspect_ratio": {
-                        "type": "string",
-                        "enum": [
-                            "16:9",
-                            "9:16",
-                            "1:1",
-                            "21:9",
-                            "4:3",
-                            "3:4",
-                            "media_adaptive"
-                        ],
+                    "aspect_ratio"    : {
+                        "type"       : "string",
+                        "enum"       : ["16:9", "9:16", "1:1", "21:9", "4:3", "3:4", "media_adaptive"],
                         "description": "画面比例，默认 16:9。首尾帧模式必须显式指定 media_adaptive。",
-                        "default": "16:9"
+                        "default"    : "16:9"
                     },
-                    "provider_tools": {
-                        "type": "null",
-                        "description": "不支持，请省略或传 null。"
-                    },
-                    "callback_url": {
-                        "type": "null",
-                        "description": "不支持，请省略或传 null。"
-                    },
+                    "provider_tools"  : {"type": "null", "description": "不支持，请省略或传 null。"},
+                    "callback_url"    : {"type": "null", "description": "不支持，请省略或传 null。"},
                     "input_references": {
                         "type": "array",
                         "items": {
                             "type": "object",
                             "additionalProperties": false,
-                            "required": [
-                                "type",
-                                "url"
-                            ],
+                            "required": ["type", "url"],
                             "properties": {
                                 "type": {
-                                    "type": "string",
-                                    "enum": [
-                                        "image",
-                                        "video",
-                                        "audio"
-                                    ],
+                                    "type"       : "string",
+                                    "enum"       : ["image", "video", "audio"],
                                     "description": "媒体类型"
                                 },
-                                "url": {
-                                    "type": "string",
-                                    "format": "uri",
-                                    "pattern": "^https?://",
+                                "url" : {
+                                    "type"       : "string",
+                                    "format"     : "uri",
+                                    "pattern"    : "^https?://",
                                     "description": "生成期间持续可访问的 HTTP(S) URL"
                                 },
                                 "role": {
-                                    "type": "string",
-                                    "enum": [
-                                        "reference",
-                                        "first_frame",
-                                        "last_frame"
-                                    ],
-                                    "default": "reference",
+                                    "type"       : "string",
+                                    "enum"       : ["reference", "first_frame", "last_frame"],
+                                    "default"    : "reference",
                                     "description": "素材用途，首帧和尾帧仅适用于图片"
                                 }
                             },
                             "if": {
-                                "required": [
-                                    "type"
-                                ],
+                                "required"  : ["type"],
                                 "properties": {
-                                    "type": {
-                                        "enum": [
-                                            "video",
-                                            "audio"
-                                        ]
-                                    }
+                                    "type": { "enum": ["video", "audio"] }
                                 }
                             },
                             "then": {
-                                "properties": {
-                                    "role": {
-                                        "const": "reference"
-                                    }
-                                }
+                                "properties": { "role": {"const": "reference"} }
                             }
                         },
                         "description": "普通参考最多 30 张图片、10 个视频、10 个音频，且至少包含图片或视频。首尾帧模式必须有一张首帧图片，可选一张尾帧图片。素材需在生成期间持续可访问；大小、编码及实际时长限制以素材校验结果为准。",
                         "maxItems": 50,
                         "allOf": [
                             {
-                                "if": {
+                                "if"  : {
                                     "contains": {
-                                        "type": "object",
-                                        "required": [
-                                            "role"
-                                        ],
+                                        "type"      : "object",
+                                        "required"  : ["role"],
                                         "properties": {
-                                            "role": {
-                                                "enum": [
-                                                    "first_frame",
-                                                    "last_frame"
-                                                ]
-                                            }
+                                            "role": { "enum": ["first_frame", "last_frame"] }
                                         }
                                     }
                                 },
                                 "then": {
                                     "minItems": 1,
                                     "maxItems": 2,
-                                    "items": {
-                                        "type": "object",
-                                        "required": [
-                                            "type",
-                                            "role"
-                                        ],
+                                    "items"   : {
+                                        "type"      : "object",
+                                        "required"  : ["type", "role"],
                                         "properties": {
-                                            "type": {
-                                                "const": "image"
-                                            },
-                                            "role": {
-                                                "enum": [
-                                                    "first_frame",
-                                                    "last_frame"
-                                                ]
-                                            }
+                                            "type": { "const": "image"                                        },
+                                            "role": {                   "enum": ["first_frame", "last_frame"] }
                                         }
                                     },
-                                    "allOf": [
+                                    "allOf"   : [
                                         {
-                                            "contains": {
-                                                "type": "object",
-                                                "required": [
-                                                    "role"
-                                                ],
-                                                "properties": {
-                                                    "role": {
-                                                        "const": "first_frame"
-                                                    }
-                                                }
+                                            "contains"   : {
+                                                "type"      : "object",
+                                                "required"  : ["role"],
+                                                "properties": { "role": {"const": "first_frame"} }
                                             },
                                             "minContains": 1,
                                             "maxContains": 1
                                         },
                                         {
-                                            "contains": {
-                                                "type": "object",
-                                                "required": [
-                                                    "role"
-                                                ],
-                                                "properties": {
-                                                    "role": {
-                                                        "const": "last_frame"
-                                                    }
-                                                }
+                                            "contains"   : {
+                                                "type"      : "object",
+                                                "required"  : ["role"],
+                                                "properties": { "role": {"const": "last_frame"} }
                                             },
                                             "minContains": 0,
                                             "maxContains": 1
@@ -601,76 +306,45 @@
                                 },
                                 "else": {
                                     "items": {
-                                        "type": "object",
-                                        "properties": {
-                                            "role": {
-                                                "const": "reference"
-                                            }
-                                        }
+                                        "type"      : "object",
+                                        "properties": { "role": {"const": "reference"} }
                                     },
                                     "allOf": [
                                         {
-                                            "contains": {
-                                                "type": "object",
-                                                "required": [
-                                                    "type"
-                                                ],
-                                                "properties": {
-                                                    "type": {
-                                                        "const": "image"
-                                                    }
-                                                }
+                                            "contains"   : {
+                                                "type"      : "object",
+                                                "required"  : ["type"],
+                                                "properties": { "type": {"const": "image"} }
                                             },
                                             "minContains": 0,
                                             "maxContains": 30
                                         },
                                         {
-                                            "contains": {
-                                                "type": "object",
-                                                "required": [
-                                                    "type"
-                                                ],
-                                                "properties": {
-                                                    "type": {
-                                                        "const": "video"
-                                                    }
-                                                }
+                                            "contains"   : {
+                                                "type"      : "object",
+                                                "required"  : ["type"],
+                                                "properties": { "type": {"const": "video"} }
                                             },
                                             "minContains": 0,
                                             "maxContains": 10
                                         },
                                         {
-                                            "contains": {
-                                                "type": "object",
-                                                "required": [
-                                                    "type"
-                                                ],
-                                                "properties": {
-                                                    "type": {
-                                                        "const": "audio"
-                                                    }
-                                                }
+                                            "contains"   : {
+                                                "type"      : "object",
+                                                "required"  : ["type"],
+                                                "properties": { "type": {"const": "audio"} }
                                             },
                                             "minContains": 0,
                                             "maxContains": 10
                                         },
                                         {
-                                            "if": {
-                                                "minItems": 1
-                                            },
+                                            "if"  : {"minItems": 1},
                                             "then": {
                                                 "contains": {
-                                                    "type": "object",
-                                                    "required": [
-                                                        "type"
-                                                    ],
+                                                    "type"      : "object",
+                                                    "required"  : ["type"],
                                                     "properties": {
-                                                        "type": {
-                                                            "enum": [
-                                                                "image",
-                                                                "video"
-                                                            ]
-                                                        }
+                                                        "type": { "enum": ["image", "video"] }
                                                     }
                                                 }
                                             }
@@ -680,190 +354,124 @@
                             }
                         ]
                     },
-                    "options": {
-                        "type": "object",
+                    "options"         : {
+                        "type"                : "object",
                         "additionalProperties": false,
-                        "description": "视频生成选项",
-                        "properties": {
-                            "generate_audio": {
-                                "type": "boolean",
-                                "description": "是否生成音频；省略时由模型决定。"
-                            },
-                            "task_type": {
-                                "type": "null",
-                                "description": "不支持，请省略或传 null。"
-                            },
-                            "video_output_format": {
-                                "type": "null",
-                                "description": "不支持，请省略或传 null。"
-                            },
-                            "return_last_frame": {
-                                "type": "null",
-                                "description": "不支持，请省略或传 null。"
-                            },
-                            "watermark": {
-                                "type": "null",
-                                "description": "不支持，请省略或传 null。"
-                            },
-                            "optimize_prompt": {
-                                "type": "null",
-                                "description": "不支持，请省略或传 null。"
-                            },
-                            "video_generation_seed": {
-                                "type": "null",
-                                "description": "不支持，请省略或传 null。"
-                            }
+                        "description"         : "视频生成选项",
+                        "properties"          : {
+                            "generate_audio"       : {"type": "boolean", "description": "是否生成音频；省略时由模型决定。"},
+                            "task_type"            : {"type": "null",    "description": "不支持，请省略或传 null。" },
+                            "video_output_format"  : {"type": "null",    "description": "不支持，请省略或传 null。" },
+                            "return_last_frame"    : {"type": "null",    "description": "不支持，请省略或传 null。" },
+                            "watermark"            : {"type": "null",    "description": "不支持，请省略或传 null。" },
+                            "optimize_prompt"      : {"type": "null",    "description": "不支持，请省略或传 null。" },
+                            "video_generation_seed": {"type": "null",    "description": "不支持，请省略或传 null。" }
                         },
-                        "default": {}
+                        "default"             : {}
                     }
                 },
-                "description": "使用 JSON 提交视频任务；提供非空白 prompt 或至少一个素材。首尾帧与普通参考不能混用。",
-                "anyOf": [
+                "description"         : "使用 JSON 提交视频任务；提供非空白 prompt 或至少一个素材。首尾帧与普通参考不能混用。",
+                "anyOf"               : [
+                    { "required": ["prompt"] },
                     {
-                        "required": [
-                            "prompt"
-                        ]
-                    },
-                    {
-                        "required": [
-                            "input_references"
-                        ],
-                        "properties": {
-                            "input_references": {
-                                "type": "array",
-                                "minItems": 1
-                            }
-                        }
+                        "required"  : ["input_references"],
+                        "properties": { "input_references": {"type": "array", "minItems": 1} }
                     }
                 ],
-                "allOf": [
+                "allOf"               : [
                     {
-                        "if": {
-                            "required": [
-                                "input_references"
-                            ],
+                        "if"  : {
+                            "required"  : ["input_references"],
                             "properties": {
                                 "input_references": {
-                                    "type": "array",
+                                    "type"    : "array",
                                     "contains": {
-                                        "type": "object",
-                                        "required": [
-                                            "role"
-                                        ],
+                                        "type"      : "object",
+                                        "required"  : ["role"],
                                         "properties": {
-                                            "role": {
-                                                "enum": [
-                                                    "first_frame",
-                                                    "last_frame"
-                                                ]
-                                            }
+                                            "role": { "enum": ["first_frame", "last_frame"] }
                                         }
                                     }
                                 }
                             }
                         },
                         "then": {
-                            "properties": {
-                                "aspect_ratio": {
-                                    "const": "media_adaptive"
-                                }
-                            },
-                            "required": [
-                                "aspect_ratio"
-                            ]
+                            "properties": { "aspect_ratio": {"const": "media_adaptive"} },
+                            "required"  : ["aspect_ratio"]
                         }
                     }
                 ]
             },
-            "VideoRequestError": {
-                "title": "输入错误",
-                "type": "object",
-                "required": [
-                    "code",
-                    "message",
-                    "data"
-                ],
+            "VideoRequestError"     : {
+                "title"     : "输入错误",
+                "type"      : "object",
+                "required"  : ["code", "message", "data"],
                 "properties": {
-                    "code": {
-                        "type": "string",
-                        "description": "错误标识，例如 plugin_request_invalid"
-                    },
-                    "message": {
-                        "type": "string",
-                        "description": "具体错误原因；根据提示检查参数和素材后重试。"
-                    },
-                    "data": {
-                        "type": "null",
-                        "description": "无任务数据"
-                    }
+                    "code"   : {"type": "string", "description": "错误标识，例如 plugin_request_invalid"},
+                    "message": {"type": "string", "description": "具体错误原因；根据提示检查参数和素材后重试。"        },
+                    "data"   : {"type": "null",   "description": "无任务数据"                         }
                 }
             }
         }
     },
-    "paths": {
+    "paths"     : {
         "/v1/videos": {
             "post": {
-                "tags": [
-                    "ZY 视频"
-                ],
+                "tags": ["ZY 视频"],
                 "operationId": "createZySeedance25",
                 "summary": "ZY Seedance 2.5 视频生成",
                 "description": "使用 JSON 提交异步视频任务。保存响应 id，使用同一 API 密钥查询任务和下载产物。 任务完成后，使用查询结果中的 url_path 下载视频；相对路径需拼接 API 服务地址，并携带同一 API 密钥。",
                 "requestBody": {
                     "required": true,
-                    "content": {
+                    "content" : {
                         "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/VideoGenerationRequest"
-                            },
+                            "schema"  : {"$ref": "#/components/schemas/VideoGenerationRequest"},
                             "examples": {
-                                "text": {
+                                "text"     : {
                                     "summary": "文生视频",
-                                    "value": {
-                                        "model": "zy-doubao-seedance-2-5-260628",
-                                        "prompt": "清晨湖面，一只纸船缓缓漂行",
-                                        "seconds": 4,
-                                        "resolution": "720p",
+                                    "value"  : {
+                                        "model"       : "zy-doubao-seedance-2-5-260628",
+                                        "prompt"      : "清晨湖面，一只纸船缓缓漂行",
+                                        "seconds"     : 4,
+                                        "resolution"  : "720p",
                                         "aspect_ratio": "16:9",
-                                        "options": {
-                                            "generate_audio": false
-                                        }
+                                        "options"     : {"generate_audio": false}
                                     }
                                 },
                                 "reference": {
                                     "summary": "参考图片生视频",
-                                    "value": {
-                                        "model": "zy-doubao-seedance-2-5-260628",
-                                        "prompt": "清晨湖面，一只纸船缓缓漂行",
-                                        "seconds": 5,
-                                        "resolution": "720p",
-                                        "aspect_ratio": "16:9",
+                                    "value"  : {
+                                        "model"           : "zy-doubao-seedance-2-5-260628",
+                                        "prompt"          : "清晨湖面，一只纸船缓缓漂行",
+                                        "seconds"         : 5,
+                                        "resolution"      : "720p",
+                                        "aspect_ratio"    : "16:9",
                                         "input_references": [
                                             {
                                                 "type": "image",
-                                                "url": "https://example.com/reference.jpg",
+                                                "url" : "https://example.com/reference.jpg",
                                                 "role": "reference"
                                             }
                                         ]
                                     }
                                 },
-                                "frames": {
+                                "frames"   : {
                                     "summary": "首尾帧生视频",
-                                    "value": {
-                                        "model": "zy-doubao-seedance-2-5-260628",
-                                        "prompt": "清晨湖面，一只纸船缓缓漂行",
-                                        "seconds": 5,
-                                        "resolution": "720p",
-                                        "aspect_ratio": "media_adaptive",
+                                    "value"  : {
+                                        "model"           : "zy-doubao-seedance-2-5-260628",
+                                        "prompt"          : "清晨湖面，一只纸船缓缓漂行",
+                                        "seconds"         : 5,
+                                        "resolution"      : "720p",
+                                        "aspect_ratio"    : "media_adaptive",
                                         "input_references": [
                                             {
                                                 "type": "image",
-                                                "url": "https://example.com/first.jpg",
+                                                "url" : "https://example.com/first.jpg",
                                                 "role": "first_frame"
                                             },
                                             {
                                                 "type": "image",
-                                                "url": "https://example.com/last.jpg",
+                                                "url" : "https://example.com/last.jpg",
                                                 "role": "last_frame"
                                             }
                                         ]
@@ -876,50 +484,46 @@
                 "responses": {
                     "200": {
                         "description": "视频任务对象；通过 status 区分生成中、成功和任务失败。任务失败仍使用此响应结构。",
-                        "content": {
+                        "content"    : {
                             "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/VideoTask"
-                                },
+                                "schema"  : {"$ref": "#/components/schemas/VideoTask"},
                                 "examples": {
                                     "generating": {
                                         "summary": "生成中",
-                                        "value": {
-                                            "id": "video_example",
-                                            "object": "video",
-                                            "model": "zy-doubao-seedance-2-5-260628",
-                                            "status": "in_progress",
-                                            "progress": 0,
+                                        "value"  : {
+                                            "id"        : "video_example",
+                                            "object"    : "video",
+                                            "model"     : "zy-doubao-seedance-2-5-260628",
+                                            "status"    : "in_progress",
+                                            "progress"  : 0,
                                             "created_at": 1793851200,
-                                            "error": null
+                                            "error"     : null
                                         }
                                     },
-                                    "completed": {
+                                    "completed" : {
                                         "summary": "成功",
-                                        "value": {
-                                            "id": "video_example",
-                                            "object": "video",
-                                            "model": "zy-doubao-seedance-2-5-260628",
-                                            "status": "completed",
-                                            "progress": 100,
-                                            "created_at": 1793851200,
-                                            "error": null,
+                                        "value"  : {
+                                            "id"          : "video_example",
+                                            "object"      : "video",
+                                            "model"       : "zy-doubao-seedance-2-5-260628",
+                                            "status"      : "completed",
+                                            "progress"    : 100,
+                                            "created_at"  : 1793851200,
+                                            "error"       : null,
                                             "completed_at": 1793851260,
-                                            "url_path": "/v1/videos/video_example/content"
+                                            "url_path"    : "/v1/videos/video_example/content"
                                         }
                                     },
-                                    "failed": {
+                                    "failed"    : {
                                         "summary": "错误",
-                                        "value": {
-                                            "id": "video_example",
-                                            "object": "video",
-                                            "model": "zy-doubao-seedance-2-5-260628",
-                                            "status": "failed",
-                                            "progress": 0,
+                                        "value"  : {
+                                            "id"        : "video_example",
+                                            "object"    : "video",
+                                            "model"     : "zy-doubao-seedance-2-5-260628",
+                                            "status"    : "failed",
+                                            "progress"  : 0,
                                             "created_at": 1793851200,
-                                            "error": {
-                                                "message": "视频生成失败，请检查输入素材后重试"
-                                            }
+                                            "error"     : {"message": "视频生成失败，请检查输入素材后重试"}
                                         }
                                     }
                                 }
@@ -928,18 +532,16 @@
                     },
                     "400": {
                         "description": "输入错误",
-                        "content": {
+                        "content"    : {
                             "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/VideoRequestError"
-                                },
+                                "schema"  : {"$ref": "#/components/schemas/VideoRequestError"},
                                 "examples": {
                                     "invalid_input": {
                                         "summary": "时长超出范围",
-                                        "value": {
-                                            "code": "plugin_request_invalid",
+                                        "value"  : {
+                                            "code"   : "plugin_request_invalid",
                                             "message": "输入错误，seconds 必须为 4–15 之间的整数",
-                                            "data": null
+                                            "data"   : null
                                         }
                                     }
                                 }
