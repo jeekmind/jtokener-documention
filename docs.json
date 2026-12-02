@@ -14,7 +14,7 @@
                         "icon"     : "book-open",
                         "directory": "card",
                         "pages"    : [
-                            { "group": "欢迎",     "pages": ["index"                      ] },
+                            { "group": "欢迎",   "pages": ["index"                      ] },
                             { "group": "用户入门", "pages": ["user-guide/start/quickstart"] }
                         ]
                     },
@@ -39,8 +39,8 @@
                             {
                                 "group": "渠道介绍",
                                 "pages": [
-                                    "channels/zy",             "channels/tyy",            "channels/hc",
-                                    "channels/myu",            "channels/me",            "channels/ki"
+                                    "channels/zy",  "channels/tyy", "channels/hc",  "channels/myu", "channels/me",
+                                    "channels/ki",  "channels/po"
                                 ]
                             },
                             {
@@ -54,7 +54,8 @@
                                     "api-reference/tyy/seedance25",
                                     "api-reference/tyy/seedance20",
                                     "api-reference/tyy/seedance20-fast",
-                                    "api-reference/tyy/seedance20-mini"
+                                    "api-reference/tyy/seedance20-mini",
+                                    "api-reference/po/seedance25-tj"
                                 ]
                             },
                             {
@@ -82,9 +83,7 @@
             }
         ],
         "global"   : {
-            "anchors": [
-                {"anchor": "模型广场", "href": "https://tokener.jeekmind.com/pricing", "icon": "book-open-cover"}
-            ]
+            "anchors": [ {"anchor": "模型广场", "href": "https://tokener.jeekmind.com/pricing", "icon": "book-open-cover"} ]
         }
     },
     "logo"      : {"light": "/logo/light.svg", "dark": "/logo/dark.svg"},

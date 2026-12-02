@@ -1,0 +1,79 @@
+---
+title: "PO Seedance 2.5 特价稳定版"
+openapi: "api-reference/po/seedance25-tj.openapi.json POST /v1/videos"
+---
+
+## 参数与素材规则
+
+`model` 必填，调用名为 `po-seedance-2-5-tj`。`prompt` 必填，不能仅包含空白字符，最多 15000 字符。你可以只提供提示词生成视频，也可以同时提供参考图片、视频或音频。
+
+`seconds` 支持 4–30 秒的整数，默认 15 秒。`resolution` 仅支持小写 `720p`，默认 `720p`。`aspect_ratio` 支持 `16:9`、`9:16`、`4:3`、`3:4`、`1:1`、`21:9`，默认 `9:16`。
+
+素材使用 `input_references` 对象数组，每项包含 `type` 和 HTTP(S) `url`。`type` 支持 `image`、`video`、`audio`；`role` 仅支持 `reference`，省略时默认为该值。最多提供 30 张图片、10 个视频和 10 个音频，合计不超过 50 个素材。
+
+请确保素材链接在生成期间持续可访问。素材大小、编码及实际时长限制以素材校验结果为准。示例素材地址为占位符，调用前请替换。
+
+不支持首尾帧、`media_adaptive` 比例、multipart、Base64 或 `file_id` 输入。不提供音频生成开关，不能通过 `options.generate_audio` 控制是否生成音频。
+
+`provider_tools`、`callback_url` 以及全部已定义的 `options` 子字段仅允许省略或传 `null`。这些子字段包括 `task_type`、`video_output_format`、`return_last_frame`、`watermark`、`generate_audio`、`optimize_prompt` 和 `video_generation_seed`。建议直接省略 `options`。未知字段会被拒绝，即使值为 `null`。
+
+## 提交示例
+
+```bash
+curl 'https://tokener.jeekmind.com/v1/videos' \
+  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "model": "po-seedance-2-5-tj",
+    "prompt": "清晨阳光照射树叶，露珠闪耀，微风吹动叶片，自然环境音",
+    "seconds": 4,
+    "resolution": "720p",
+    "aspect_ratio": "16:9"
+  }'
+```
+
+参考素材示例：
+
+```json
+{
+  "model": "po-seedance-2-5-tj",
+  "prompt": "以@图片1中的角色为主角，参考@视频1的镜头运动，配合@音频1的节奏生成视频",
+  "seconds": 15,
+  "resolution": "720p",
+  "aspect_ratio": "9:16",
+  "input_references": [
+    { "type": "image", "url": "https://example.com/character.jpg", "role": "reference" },
+    { "type": "video", "url": "https://example.com/camera.mp4", "role": "reference" },
+    { "type": "audio", "url": "https://example.com/music.mp3", "role": "reference" }
+  ]
+}
+```
+
+## 查询与下载
+
+提交后保存返回的 `id`，使用同一技元 API 密钥[查询视频任务](/api-reference/videos/retrieve)：
+
+```bash
+curl 'https://tokener.jeekmind.com/v1/videos/video_example' \
+  -H 'Authorization: Bearer YOUR_API_KEY'
+```
+
+将 `video_example` 替换为提交返回的 `id`。任务为 `queued` 或 `in_progress` 时，继续使用同一 `id` 查询。`unknown` 表示暂时无法确定状态，可以稍后继续查询，避免立即重复提交。任务为 `failed` 时，读取 `error.message`，根据错误提示检查参数和素材后重新提交。
+
+当 `status` 为 `completed` 时，使用查询结果中的 `url_path` 下载主视频。该字段为相对路径，需拼接 API 服务地址，并携带同一 API 密钥：
+
+```bash
+API_BASE_URL='https://tokener.jeekmind.com'
+# 从成功查询结果复制 url_path，以下仅为示例值
+VIDEO_URL='/v1/videos/video_example/content'
+
+curl "${API_BASE_URL}${VIDEO_URL}" \
+  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -o video.mp4
+```
+
+请在生成成功后尽快下载并保存视频，下载链接不保证长期有效。
+
+查询响应的 `final_cost` 表示本次任务的最终费用，单位为人民币元。任务完成且费用可用时返回非负数，其他情况为 `null`；`null` 不表示免费。详见[查询视频任务](/api-reference/videos/retrieve)。
+
+渠道支持的模型见 [PO 渠道](/channels/po)。
