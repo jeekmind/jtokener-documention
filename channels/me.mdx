@@ -20,3 +20,5 @@ description: "查看 ME 渠道支持的模型和调用入口。"
 成功响应的 `url_path` 是相对路径，需要拼接 API 服务地址。该渠道只提供主视频产物。
 
 `url` 已弃用，仅保留用于兼容，值与 `url_path` 相同。新客户端请使用 `url_path`。
+
+通过 `GET /v1/videos/{id}` 查询时，响应包含 `final_cost`，表示本次任务的最终费用，单位为人民币元。任务完成且费用可用时返回非负数；其他情况为 `null`。`null` 不表示免费。详见[查询视频任务](/api-reference/videos/retrieve)。

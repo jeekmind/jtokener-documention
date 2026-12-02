@@ -33,5 +33,8 @@
 
 ## Content boundaries
 
-{/* Define what should and shouldn't be documented */}
-{/* Example: Don't document internal admin features */}
+- Write for end users of the product and API, not developers maintaining the service.
+- Document how to use the product: request parameters, response fields, user-visible behavior, examples, and actionable error handling.
+- Do not expose internal implementation or development details, such as internal endpoints, configuration, quota conversion formulas, calculation precision, or gateway processing logic.
+- Use source code to verify accuracy, then describe only what users need to know to use the public interface.
+- Apply these boundaries to MDX content, OpenAPI descriptions, and examples.

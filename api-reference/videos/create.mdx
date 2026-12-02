@@ -106,6 +106,8 @@ curl 'https://tokener.jeekmind.com/v1/videos' \
 
 当查询结果的 `status` 为 `completed` 时，推荐使用其中的 `url_path` 下载视频。相对路径需先拼接 API 服务地址，下载时携带提交时的同一 API 密钥。仅 GXC、TYY 在成功且有尾帧时返回可选的 `url_path_last_frame`。响应结构按生成中、成功、错误区分，`unknown` 表示暂时无法确定状态。
 
+通过 `GET /v1/videos/{id}` 查询时，响应包含 `final_cost`，表示本次任务的最终费用，单位为人民币元。任务完成且费用可用时返回非负数；其他情况为 `null`。`null` 不表示免费。详见[查询视频任务](/api-reference/videos/retrieve)。
+
 HTTP 状态码非 `2xx` 时，请按[错误处理](/api-reference/errors)章节解析错误响应。
 
 `url` 已弃用，仅保留用于兼容，值与 `url_path` 相同。新客户端请使用 `url_path`。尾帧的兼容字段 `url_last_frame` 也已弃用，请使用 `url_path_last_frame`。

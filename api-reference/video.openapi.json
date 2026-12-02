@@ -6,6 +6,14 @@
     "components": {
         "securitySchemes": { "bearerAuth": {"type": "http", "scheme": "bearer", "description": "技元 API 密钥"} },
         "schemas"        : {
+            "VideoTaskQuery": {
+                "title": "视频任务查询响应",
+                "description": "查询响应始终包含 final_cost；提交响应不保证包含此字段。",
+                "allOf": [
+                    {"$ref": "#/components/schemas/VideoTask"},
+                    {"type": "object", "required": ["final_cost"]}
+                ]
+            },
             "VideoTask"             : {
                 "title"      : "视频任务响应",
                 "description": "按 status 选择生成中、成功、错误或状态未知的字段结构。",
@@ -22,6 +30,7 @@
                 "type": "object",
                 "required": ["id", "object", "model", "status", "progress", "created_at", "error"],
                 "properties": {
+                    "final_cost": {"type": "null", "description": "仅 GET /v1/videos/{id} 查询响应返回。任务未完成、失败或状态未知时为 null；null 不表示免费。"},
                     "id"        : {"type": "string", "description": "网关公开任务 ID，用于后续查询和下载"},
                     "object"    : {"const": "video", "type": "string"},
                     "model"     : {"type": "string", "description": "客户端请求的模型名称"},
@@ -60,6 +69,7 @@
                     "completed_at", "error",        "url_path",     "url"
                 ],
                 "properties"          : {
+                    "final_cost": {"type": ["number", "null"], "description": "仅 GET /v1/videos/{id} 查询响应返回。本次任务的最终费用，单位为人民币元。任务完成且费用可用时为非负数，否则为 null；null 不表示免费。", "minimum": 0},
                     "id": {"type": "string", "description": "网关公开任务 ID，用于后续查询和下载"},
                     "object": {"const": "video", "type": "string"},
                     "model": {"type": "string", "description": "客户端请求的模型名称"},
@@ -119,6 +129,7 @@
                 "type": "object",
                 "required": ["id", "object", "model", "status", "progress", "created_at", "error"],
                 "properties": {
+                    "final_cost": {"type": "null", "description": "仅 GET /v1/videos/{id} 查询响应返回。任务未完成、失败或状态未知时为 null；null 不表示免费。"},
                     "id"        : {"type": "string", "description": "网关公开任务 ID，用于后续查询和下载"},
                     "object"    : {"const": "video", "type": "string"},
                     "model"     : {"type": "string", "description": "客户端请求的模型名称"},
@@ -159,6 +170,7 @@
                 "type"                : "object",
                 "required"            : ["id", "object", "model", "status", "progress", "created_at", "error"],
                 "properties"          : {
+                    "final_cost": {"type": "null", "description": "仅 GET /v1/videos/{id} 查询响应返回。任务未完成、失败或状态未知时为 null；null 不表示免费。"},
                     "id"        : {"type": "string", "description": "网关公开任务 ID，用于后续查询和下载"},
                     "object"    : {"const": "video", "type": "string"},
                     "model"     : {"type": "string", "description": "客户端请求的模型名称"},
@@ -441,10 +453,10 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "视频任务对象；通过 status 区分生成中、成功和任务失败。任务失败仍使用此响应结构。",
+                        "description": "视频任务对象；通过 status 区分生成中、成功和任务失败。任务失败仍使用此响应结构。始终返回 final_cost，单位为人民币元；任务未完成或费用暂不可用时为 null。",
                         "content"    : {
                             "application/json": {
-                                "schema"  : {"$ref": "#/components/schemas/VideoTask"},
+                                "schema"  : {"$ref": "#/components/schemas/VideoTaskQuery"},
                                 "examples": {
                                     "generating": {
                                         "summary": "生成中",
@@ -453,6 +465,7 @@
                                             "object"    : "video",
                                             "model"     : "gxc-doubao-seedance-2-5-260628",
                                             "status"    : "in_progress",
+                                            "final_cost": null,
                                             "progress"  : 50,
                                             "created_at": 1793851200,
                                             "error"     : null
@@ -465,6 +478,7 @@
                                             "object": "video",
                                             "model": "gxc-doubao-seedance-2-5-260628",
                                             "status": "completed",
+                                            "final_cost": 0.014,
                                             "progress": 100,
                                             "created_at": 1793851200,
                                             "error": null,
@@ -482,6 +496,7 @@
                                             "object"    : "video",
                                             "model"     : "gxc-doubao-seedance-2-5-260628",
                                             "status"    : "failed",
+                                            "final_cost": null,
                                             "progress"  : 0,
                                             "created_at": 1793851200,
                                             "error"     : {"message": "视频生成失败，请检查输入素材后重试"}

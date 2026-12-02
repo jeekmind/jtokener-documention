@@ -66,6 +66,8 @@ GXC 渠道提供 Seedance 系列视频模型。你可以在**模型调用文档*
 
 ## 查询结果与下载
 
+通过 `GET /v1/videos/{id}` 查询时，响应包含 `final_cost`，表示本次任务的最终费用，单位为人民币元。任务完成且费用可用时返回非负数；其他情况为 `null`。`null` 不表示免费。详见[查询视频任务](/api-reference/videos/retrieve)。
+
 使用提交时的同一 API 密钥查询和下载。查询响应始终包含 `error`，没有错误或任务成功时为 `null`；有失败原因时为 `{ "message": "失败原因" }`。
 
 当 `status` 为 `completed` 时，响应包含 `url_path`。如果你设置 `options.return_last_frame: true` 且模型返回尾帧，响应还包含 `url_path_last_frame`。任务未成功或没有尾帧时，不返回对应下载路径。
@@ -83,6 +85,7 @@ GXC 渠道提供 Seedance 系列视频模型。你可以在**模型调用文档*
   "object": "video",
   "model": "gxc-doubao-seedance-2-5-260628",
   "status": "in_progress",
+  "final_cost": null,
   "progress": 50,
   "created_at": 1793851200,
   "error": null
@@ -100,6 +103,7 @@ GXC 渠道提供 Seedance 系列视频模型。你可以在**模型调用文档*
   "object": "video",
   "model": "gxc-doubao-seedance-2-5-260628",
   "status": "completed",
+  "final_cost": 0.014,
   "progress": 100,
   "created_at": 1793851200,
   "error": null,
@@ -122,6 +126,7 @@ GXC 渠道提供 Seedance 系列视频模型。你可以在**模型调用文档*
   "object": "video",
   "model": "gxc-doubao-seedance-2-5-260628",
   "status": "failed",
+  "final_cost": null,
   "progress": 0,
   "created_at": 1793851200,
   "error": {
@@ -149,6 +154,7 @@ GXC 渠道提供 Seedance 系列视频模型。你可以在**模型调用文档*
 | `status` | string | `queued`（排队中）或 `in_progress`（生成中） |
 | `progress` | integer | 当前生成进度 |
 | `error` | null | 无错误时为 `null` |
+| `final_cost` | null | 视频查询响应返回；任务未完成时为 `null` |
 
   </Tab>
   <Tab title="成功">
@@ -163,6 +169,7 @@ GXC 渠道提供 Seedance 系列视频模型。你可以在**模型调用文档*
 | `progress` | integer | 完成进度，示例为 `100` |
 | `completed_at` | integer | 完成时间，Unix 秒级时间戳 |
 | `error` | null | 固定为 `null` |
+| `final_cost` | number 或 null | 视频查询响应返回；最终费用，单位为人民币元；费用暂不可用时为 `null` |
 | `url_path` | string | 视频下载相对路径，拼接 API 服务地址后携带同一 API 密钥下载 |
 | `url_path_last_frame` | string | 可选，有尾帧时返回；认证方式同视频下载 |
 | `url` | string | 已弃用，兼容字段，值与 `url_path` 相同 |
@@ -181,6 +188,7 @@ GXC 渠道提供 Seedance 系列视频模型。你可以在**模型调用文档*
 | `progress` | integer | 失败时的进度，不代表生成成功 |
 | `error` | object 或 null | 有失败原因时为对象，否则为 `null` |
 | `error.message` | string | `error` 为对象时返回的失败原因 |
+| `final_cost` | null | 视频查询响应返回；任务失败时为 `null` |
 
   </Tab>
 </Tabs>

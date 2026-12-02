@@ -133,6 +133,7 @@
                 "type": "object",
                 "required": ["id", "object", "model", "status", "progress", "created_at", "error"],
                 "properties": {
+                    "final_cost": {"type": "null", "description": "仅 GET /v1/videos/{id} 查询响应返回。任务未完成、失败或状态未知时为 null；null 不表示免费。"},
                     "id"        : {"type": "string", "description": "网关公开任务 ID，用于后续查询和下载"},
                     "object"    : {"const": "video", "type": "string"},
                     "model"     : {"type": "string", "description": "客户端请求的模型名称，包含渠道映射前的别名"},
@@ -171,6 +172,7 @@
                     "error",        "url",          "completed_at", "url_path"
                 ],
                 "properties"          : {
+                    "final_cost": {"type": ["number", "null"], "description": "仅 GET /v1/videos/{id} 查询响应返回。本次任务的最终费用，单位为人民币元。任务完成且费用可用时为非负数，否则为 null；null 不表示免费。", "minimum": 0},
                     "id": {"type": "string", "description": "网关公开任务 ID，用于后续查询和下载"},
                     "object": {"const": "video", "type": "string"},
                     "model": {"type": "string", "description": "客户端请求的模型名称，包含渠道映射前的别名"},
@@ -230,6 +232,7 @@
                 "type": "object",
                 "required": ["id", "object", "model", "status", "progress", "created_at", "error"],
                 "properties": {
+                    "final_cost": {"type": "null", "description": "仅 GET /v1/videos/{id} 查询响应返回。任务未完成、失败或状态未知时为 null；null 不表示免费。"},
                     "id"        : {"type": "string", "description": "网关公开任务 ID，用于后续查询和下载"},
                     "object"    : {"const": "video", "type": "string"},
                     "model"     : {"type": "string", "description": "客户端请求的模型名称，包含渠道映射前的别名"},
@@ -270,6 +273,7 @@
                 "type"                : "object",
                 "required"            : ["id", "object", "model", "status", "progress", "created_at", "error"],
                 "properties"          : {
+                    "final_cost": {"type": "null", "description": "仅 GET /v1/videos/{id} 查询响应返回。任务未完成、失败或状态未知时为 null；null 不表示免费。"},
                     "id"        : {"type": "string", "description": "网关公开任务 ID，用于后续查询和下载"},
                     "object"    : {"const": "video", "type": "string"},
                     "model"     : {"type": "string", "description": "客户端请求的模型名称，包含渠道映射前的别名"},

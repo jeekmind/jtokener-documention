@@ -3,6 +3,28 @@ title: "查询视频任务"
 openapi: "api-reference/video.openapi.json GET /v1/videos/{id}"
 ---
 
+## 查询本次费用
+
+`GET /v1/videos/{id}` 的任务响应始终包含顶层字段 `final_cost`，适用于所有视频渠道。
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `final_cost` | number 或 null | 本次任务的最终费用，单位为人民币元；费用不可用时为 `null` |
+
+当 `status` 为 `completed` 且费用可用时，`final_cost` 返回非负数。任务未完成、失败、状态未知或费用暂不可用时，返回 `null`。
+
+`null` 不表示免费，也不影响你使用已返回的下载路径。任务已完成但费用为 `null` 时，你可以稍后使用同一任务 ID 再次查询。
+
+以下为部分响应字段；`0.014` 仅为金额示例，不代表模型固定价格：
+
+```json
+{
+  "status": "completed",
+  "final_cost": 0.014
+}
+```
+
+本字段由视频查询接口补充。提交视频任务后，请使用返回的 `id` 查询最终费用。
 
 ## 任务完成后获取视频
 
