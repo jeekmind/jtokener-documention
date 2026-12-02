@@ -74,7 +74,7 @@ curl --location 'https://tokener.jeekmind.com/v1/models' \
 
 ### 返回字段
 
-以下按视频任务状态列出字段，适用于 GXC、TYY、HC、MYU、ME 和 Ki 渠道。
+以下按视频任务状态列出字段，适用于 ZY、GXC、TYY、HC、MYU、ME 和 Ki 渠道。
 
 <Tabs>
   <Tab title="生成中">
@@ -106,7 +106,7 @@ curl --location 'https://tokener.jeekmind.com/v1/models' \
 | `final_cost` | number 或 null | 视频查询响应返回；最终费用，单位为人民币元；费用暂不可用时为 `null` |
 | `url_path` | string | 成功时返回的主视频下载相对路径，拼接 API 服务地址后携带同一 API 密钥下载 |
 | `url_path_last_frame` | string | 可选，仅 GXC、TYY 成功且有尾帧时返回；认证方式同视频下载 |
-| `url` | string | 已弃用，兼容字段，值与 `url_path` 相同 |
+| `url` | string | 已弃用，部分渠道返回的兼容字段，值与 `url_path` 相同 |
 | `url_last_frame` | string | 已弃用，有尾帧时返回，值与 `url_path_last_frame` 相同 |
 
   </Tab>

@@ -66,7 +66,7 @@
                 "type"                : "object",
                 "required"            : [
                     "id",           "object",       "model",        "status",       "progress",     "created_at",
-                    "completed_at", "error",        "url_path",     "url"
+                    "completed_at", "error",        "url_path"
                 ],
                 "properties"          : {
                     "final_cost": {"type": ["number", "null"], "description": "仅 GET /v1/videos/{id} 查询响应返回。本次任务的最终费用，单位为人民币元。任务完成且费用可用时为非负数，否则为 null；null 不表示免费。", "minimum": 0},
@@ -83,7 +83,7 @@
                         "type"       : "string",
                         "format"     : "uri-reference",
                         "pattern"    : "^/v1/videos/[^/]+/content$",
-                        "description": "已废弃，保留用于兼容；与 url_path 相同，请改用 url_path"
+                        "description": "已废弃，部分渠道保留用于兼容；与 url_path 相同，请改用 url_path"
                     },
                     "url_path": {
                         "type"       : "string",

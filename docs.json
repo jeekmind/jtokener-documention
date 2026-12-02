@@ -39,13 +39,18 @@
                             {
                                 "group": "渠道介绍",
                                 "pages": [
-                                    "channels/tyy",            "channels/hc",
+                                    "channels/zy",             "channels/tyy",            "channels/hc",
                                     "channels/myu",            "channels/me",            "channels/ki"
                                 ]
                             },
                             {
                                 "group": "Seedance 系列",
                                 "pages": [
+                                    "api-reference/zy/seedance25",
+                                    "api-reference/zy/seedance25-flash",
+                                    "api-reference/zy/seedance20",
+                                    "api-reference/zy/seedance20-fast",
+                                    "api-reference/zy/seedance20-mini",
                                     "api-reference/tyy/seedance25",
                                     "api-reference/tyy/seedance20",
                                     "api-reference/tyy/seedance20-fast",

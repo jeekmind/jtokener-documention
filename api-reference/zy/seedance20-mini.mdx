@@ -1,0 +1,30 @@
+---
+title: "ZY Seedance 2.0 Mini"
+openapi: "api-reference/zy/seedance20-mini.openapi.json POST /v1/videos"
+---
+
+## 参数与素材规则
+
+`model` 必填，调用名为 `zy-doubao-seedance-2-0-mini-260615`。你必须提供非空白 `prompt` 或至少一个素材。
+
+`seconds` 支持整数 4–15 秒，默认 4 秒，不支持 `-1`。分辨率支持 `720p`，默认 `720p`，区分大小写。比例支持 `16:9`、`9:16`、`1:1`、`21:9`、`4:3`、`3:4`、`media_adaptive`，默认 `16:9`。
+
+普通参考图片 / 视频 / 音频数量上限为 9 / 3 / 3。普通参考必须包含图片或视频，即使提供了提示词，也不能只用参考音频。
+
+首尾帧模式必须提供一张 `first_frame` 图片，可选一张 `last_frame` 图片。不能只有尾帧，也不能混用普通参考素材。首尾帧模式可使用该模型支持的画面比例。
+
+素材使用 `input_references` 对象数组，每项包含 `type` 和 HTTP(S) `url`；`role` 默认 `reference`。首尾帧用途仅适用于图片。请确保链接在生成期间持续可访问。素材大小、编码及实际时长限制以素材校验结果为准。
+
+`options` 仅支持布尔值 `generate_audio`；省略时由模型决定是否生成音频。不支持编辑、延长、尾帧输出、水印控制、提示词优化、随机种子或输出格式选择。
+
+`provider_tools`、`callback_url` 及其他已定义的 `options` 字段仅允许省略或传 `null`。未知字段会被拒绝，即使值为 `null`。不支持 multipart、Base64 或 `asset://` 素材。示例素材地址为占位符，调用前请替换。
+
+## 查询与下载
+
+提交后保存返回的 `id`，使用同一技元 API 密钥[查询视频任务](/api-reference/videos/retrieve)。任务仍为 `queued` 或 `in_progress` 时，继续使用同一 `id` 查询。`unknown` 表示暂时无法确定状态，也可继续查询；任务失败时读取 `error.message`，检查参数和素材后重新提交。
+
+当 `status` 为 `completed` 时，使用 `url_path` 下载主视频。该字段为相对路径，需拼接 `https://tokener.jeekmind.com`，并携带提交时的同一 API 密钥。
+
+查询响应的 `final_cost` 表示本次任务的最终费用，单位为人民币元。任务完成且费用可用时返回非负数，其他情况为 `null`；`null` 不表示免费。详见[查询视频任务](/api-reference/videos/retrieve)。
+
+渠道支持的全部模型见 [ZY 渠道](/channels/zy)。

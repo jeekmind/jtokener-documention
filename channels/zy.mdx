@@ -1,0 +1,30 @@
+---
+title: "ZY 渠道"
+description: "查看 ZY 渠道支持的 Seedance 模型和调用入口。"
+---
+
+使用你的技元 API 密钥调用以下模型。各型号的素材数量和首尾帧限制请查看对应文档。
+
+| 模型文档 | 调用名 | 分辨率 | 参考图片上限 | 参考视频上限 | 参考音频上限 |
+| --- | --- | --- | --- | --- | --- |
+| [ZY Seedance 2.5](/api-reference/zy/seedance25) | `zy-doubao-seedance-2-5-260628` | `720p`、`1080p`、`4K` | 30 张 | 10 个 | 10 个 |
+| [ZY Seedance 2.5 Flash](/api-reference/zy/seedance25-flash) | `zy-doubao-seedance-2-5-flash-261115` | `720p` | 10 张 | 5 个 | 5 个 |
+| [ZY Seedance 2.0](/api-reference/zy/seedance20) | `zy-doubao-seedance-2-0-260128` | `720p`、`1080p`、`4K` | 9 张 | 3 个 | 3 个 |
+| [ZY Seedance 2.0 Fast](/api-reference/zy/seedance20-fast) | `zy-doubao-seedance-2-0-fast-260128` | `720p` | 9 张 | 3 个 | 3 个 |
+| [ZY Seedance 2.0 Mini](/api-reference/zy/seedance20-mini) | `zy-doubao-seedance-2-0-mini-260615` | `720p` | 9 张 | 3 个 | 3 个 |
+
+表中数量适用于普通参考素材，且必须包含图片或视频，不能只有参考音频。首尾帧模式支持一张首帧图片和可选的一张尾帧图片，不能与普通参考素材混用。
+
+所有型号均支持整数 4–15 秒，默认 4 秒；默认分辨率为 `720p`，默认比例为 `16:9`。分辨率中的 `p` 使用小写，`K` 使用大写，例如 `720p`、`1080p`、`4K`。
+
+## 调用流程
+
+1. 使用 `POST /v1/videos` 提交 JSON 任务，提供非空白提示词或至少一个素材。
+2. 保存返回的 `id`，通过 `GET /v1/videos/{id}` 查询任务状态。
+3. 当 `status` 为 `completed` 时，使用返回的 `url_path` 下载主视频。
+
+接口基础地址为 `https://tokener.jeekmind.com`。查询和下载使用提交时的同一 API 密钥，获取方式见[快速入门](/user-guide/start/quickstart)。
+
+`url_path` 为相对路径，请先拼接 API 服务地址。
+
+查询响应包含 `final_cost`，表示本次任务的最终费用，单位为人民币元。任务完成且费用可用时返回非负数，其他情况为 `null`；`null` 不表示免费。详见[查询视频任务](/api-reference/videos/retrieve)。
