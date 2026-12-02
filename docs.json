@@ -39,16 +39,13 @@
                             {
                                 "group": "渠道介绍",
                                 "pages": [
-                                    "api-reference/gxc/index", "channels/tyy",            "channels/hc",
+                                    "channels/tyy",            "channels/hc",
                                     "channels/myu",            "channels/me",            "channels/ki"
                                 ]
                             },
                             {
                                 "group": "Seedance 系列",
                                 "pages": [
-                                    "api-reference/gxc/seedance25",
-                                    "api-reference/gxc/seedance20",
-                                    "api-reference/gxc/seedance20-fast",
                                     "api-reference/tyy/seedance25",
                                     "api-reference/tyy/seedance20",
                                     "api-reference/tyy/seedance20-fast",
