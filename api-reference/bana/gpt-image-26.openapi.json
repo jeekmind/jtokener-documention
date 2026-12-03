@@ -198,8 +198,9 @@
               "null"
             ],
             "pattern": "^(?:auto|[1-9][0-9]*x[1-9][0-9]*)$",
-            "description": "输出尺寸，使用 auto 或 WIDTHxHEIGHT。实际可用分辨率由所选模型决定。",
-            "example": "1024x1024"
+            "description": "输出尺寸，省略时使用 auto，支持 auto 或 WIDTHxHEIGHT。实际可用分辨率由所选模型决定。",
+            "example": "1024x1024",
+            "default": "auto"
           },
           "n": {
             "type": [
@@ -208,7 +209,8 @@
             ],
             "minimum": 1,
             "maximum": 10,
-            "description": "生成图片数量，省略或为 null 时按 1 张预估，成功后按实际图片数结算。"
+            "description": "生成图片数量，省略时默认 1 张。省略或为 null 时按 1 张预估，成功后按实际图片数结算。",
+            "default": 1
           },
           "quality": {
             "enum": [
@@ -218,7 +220,8 @@
               "high",
               null
             ],
-            "description": "图片质量。编辑时省略或为 null 使用 auto。"
+            "description": "图片质量，省略时使用 auto。编辑时传 null 也使用 auto。",
+            "default": "auto"
           },
           "images": {
             "type": "array",
