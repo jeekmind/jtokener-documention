@@ -1,0 +1,852 @@
+{
+  "openapi": "3.1.0",
+  "servers": [
+    {
+      "url": "https://tokener.jeekmind.com"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "info": {
+    "title": "XH Seedance 2.0 特价版",
+    "version": "1.0.0",
+    "description": "使用 JSON 和素材 URL 提交异步视频生成任务。"
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "技元 API 密钥"
+      }
+    },
+    "schemas": {
+      "VideoTaskGenerating": {
+        "title": "生成中",
+        "type": "object",
+        "required": [
+          "id",
+          "object",
+          "model",
+          "status",
+          "progress",
+          "created_at",
+          "error"
+        ],
+        "properties": {
+          "final_cost": {
+            "type": "null",
+            "description": "仅 GET /v1/videos/{id} 查询响应返回。任务未完成、失败或状态未知时为 null；null 不表示免费。"
+          },
+          "id": {
+            "type": "string",
+            "description": "任务 ID，用于后续查询和下载。"
+          },
+          "object": {
+            "const": "video",
+            "type": "string"
+          },
+          "model": {
+            "type": "string",
+            "description": "客户端请求的模型名称"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "in_progress"
+            ]
+          },
+          "progress": {
+            "type": "integer",
+            "description": "任务进度，完成时为 100；生成期间不保证提供实时进度。"
+          },
+          "created_at": {
+            "type": "integer",
+            "description": "任务创建时间，Unix 秒级时间戳"
+          },
+          "error": {
+            "type": "null",
+            "description": "无错误时返回 null"
+          }
+        },
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "url_path"
+              ]
+            },
+            {
+              "required": [
+                "url"
+              ]
+            },
+            {
+              "required": [
+                "url_path_last_frame"
+              ]
+            },
+            {
+              "required": [
+                "url_last_frame"
+              ]
+            }
+          ]
+        },
+        "additionalProperties": true,
+        "examples": [
+          {
+            "id": "video_example",
+            "object": "video",
+            "model": "xh-seedance-2-0-special",
+            "status": "in_progress",
+            "progress": 0,
+            "created_at": 1793851200,
+            "error": null
+          }
+        ]
+      },
+      "VideoTaskCompleted": {
+        "title": "成功",
+        "type": "object",
+        "required": [
+          "id",
+          "object",
+          "model",
+          "status",
+          "progress",
+          "created_at",
+          "error",
+          "completed_at",
+          "url_path"
+        ],
+        "properties": {
+          "final_cost": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "仅 GET /v1/videos/{id} 查询响应返回。本次任务的最终费用，单位为人民币元。任务完成且费用可用时为非负数，否则为 null；null 不表示免费。",
+            "minimum": 0
+          },
+          "id": {
+            "type": "string",
+            "description": "任务 ID，用于后续查询和下载。"
+          },
+          "object": {
+            "const": "video",
+            "type": "string"
+          },
+          "model": {
+            "type": "string",
+            "description": "客户端请求的模型名称"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "completed"
+            ]
+          },
+          "progress": {
+            "type": "integer",
+            "description": "任务进度，完成时为 100；生成期间不保证提供实时进度。"
+          },
+          "created_at": {
+            "type": "integer",
+            "description": "任务创建时间，Unix 秒级时间戳"
+          },
+          "completed_at": {
+            "type": "integer",
+            "description": "完成时间，Unix 秒级时间戳"
+          },
+          "error": {
+            "type": "null",
+            "description": "成功时固定为 null"
+          },
+          "url_path": {
+            "type": "string",
+            "format": "uri-reference",
+            "pattern": "^/v1/videos/[^/]+/content$",
+            "description": "主视频下载相对路径；拼接 API 服务地址，并携带提交时的同一 API 密钥下载。"
+          }
+        },
+        "additionalProperties": true,
+        "examples": [
+          {
+            "id": "video_example",
+            "object": "video",
+            "model": "xh-seedance-2-0-special",
+            "status": "completed",
+            "progress": 100,
+            "created_at": 1793851200,
+            "error": null,
+            "completed_at": 1793851260,
+            "url_path": "/v1/videos/video_example/content"
+          }
+        ]
+      },
+      "VideoTaskFailed": {
+        "title": "错误",
+        "type": "object",
+        "required": [
+          "id",
+          "object",
+          "model",
+          "status",
+          "progress",
+          "created_at",
+          "error"
+        ],
+        "properties": {
+          "final_cost": {
+            "type": "null",
+            "description": "仅 GET /v1/videos/{id} 查询响应返回。任务未完成、失败或状态未知时为 null；null 不表示免费。"
+          },
+          "id": {
+            "type": "string",
+            "description": "任务 ID，用于后续查询和下载。"
+          },
+          "object": {
+            "const": "video",
+            "type": "string"
+          },
+          "model": {
+            "type": "string",
+            "description": "客户端请求的模型名称"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "failed"
+            ]
+          },
+          "progress": {
+            "type": "integer",
+            "description": "任务进度，完成时为 100；生成期间不保证提供实时进度。"
+          },
+          "created_at": {
+            "type": "integer",
+            "description": "任务创建时间，Unix 秒级时间戳"
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "有失败原因时返回包含 message 的对象，否则为 null",
+            "required": [
+              "message"
+            ],
+            "properties": {
+              "message": {
+                "type": "string",
+                "description": "任务失败原因"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "url_path"
+              ]
+            },
+            {
+              "required": [
+                "url"
+              ]
+            },
+            {
+              "required": [
+                "url_path_last_frame"
+              ]
+            },
+            {
+              "required": [
+                "url_last_frame"
+              ]
+            }
+          ]
+        },
+        "additionalProperties": true,
+        "examples": [
+          {
+            "id": "video_example",
+            "object": "video",
+            "model": "xh-seedance-2-0-special",
+            "status": "failed",
+            "progress": 0,
+            "created_at": 1793851200,
+            "error": {
+              "message": "视频生成失败，请检查输入素材后重试"
+            }
+          }
+        ]
+      },
+      "VideoTaskUnknown": {
+        "title": "状态未知",
+        "type": "object",
+        "required": [
+          "id",
+          "object",
+          "model",
+          "status",
+          "progress",
+          "created_at",
+          "error"
+        ],
+        "properties": {
+          "final_cost": {
+            "type": "null",
+            "description": "仅 GET /v1/videos/{id} 查询响应返回。任务未完成、失败或状态未知时为 null；null 不表示免费。"
+          },
+          "id": {
+            "type": "string",
+            "description": "任务 ID，用于后续查询和下载。"
+          },
+          "object": {
+            "const": "video",
+            "type": "string"
+          },
+          "model": {
+            "type": "string",
+            "description": "客户端请求的模型名称"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "unknown"
+            ]
+          },
+          "progress": {
+            "type": "integer",
+            "description": "任务进度，完成时为 100；生成期间不保证提供实时进度。"
+          },
+          "created_at": {
+            "type": "integer",
+            "description": "任务创建时间，Unix 秒级时间戳"
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "有失败原因时返回包含 message 的对象，否则为 null",
+            "required": [
+              "message"
+            ],
+            "properties": {
+              "message": {
+                "type": "string",
+                "description": "任务失败原因"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "url_path"
+              ]
+            },
+            {
+              "required": [
+                "url"
+              ]
+            },
+            {
+              "required": [
+                "url_path_last_frame"
+              ]
+            },
+            {
+              "required": [
+                "url_last_frame"
+              ]
+            }
+          ]
+        },
+        "additionalProperties": true,
+        "examples": [
+          {
+            "id": "video_example",
+            "object": "video",
+            "model": "xh-seedance-2-0-special",
+            "status": "unknown",
+            "progress": 0,
+            "created_at": 1793851200,
+            "error": {
+              "message": "暂时无法确定任务状态，请稍后查询"
+            }
+          }
+        ]
+      },
+      "VideoTask": {
+        "title": "视频任务响应",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/VideoTaskGenerating"
+          },
+          {
+            "$ref": "#/components/schemas/VideoTaskCompleted"
+          },
+          {
+            "$ref": "#/components/schemas/VideoTaskFailed"
+          },
+          {
+            "$ref": "#/components/schemas/VideoTaskUnknown"
+          }
+        ]
+      },
+      "VideoGenerationRequest": {
+        "title": "XH Seedance 2.0 特价版 请求",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "prompt"
+        ],
+        "properties": {
+          "model": {
+            "type": "string",
+            "const": "xh-seedance-2-0-special",
+            "description": "模型调用名"
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "description": "非空且不能仅包含空白字符的视频描述",
+            "maxLength": 20000
+          },
+          "seconds": {
+            "type": "integer",
+            "enum": [
+              15
+            ],
+            "default": 15
+          },
+          "resolution": {
+            "type": "string",
+            "enum": [
+              "720p"
+            ],
+            "default": "720p"
+          },
+          "aspect_ratio": {
+            "type": "string",
+            "enum": [
+              "16:9",
+              "9:16",
+              "1:1",
+              "4:3",
+              "3:4",
+              "21:9"
+            ],
+            "default": "9:16"
+          },
+          "input_references": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/inputReference"
+            },
+            "description": "包含媒体类型、用途和 HTTP(S) URL 的参考素材对象数组。使用首帧时，提供一张图片并显式设置 `role: \"first_frame\"`。首帧不能与普通参考素材、视频或音频混用。也可以搭配一张 `role: \"last_frame\"` 的尾帧图片；每种帧角色最多一张，不能只提供尾帧。",
+            "allOf": [
+              {
+                "contains": {
+                  "type": "object",
+                  "required": [
+                    "type"
+                  ],
+                  "properties": {
+                    "type": {
+                      "const": "image"
+                    }
+                  }
+                },
+                "minContains": 0,
+                "maxContains": 9
+              },
+              {
+                "contains": {
+                  "type": "object",
+                  "required": [
+                    "type"
+                  ],
+                  "properties": {
+                    "type": {
+                      "const": "video"
+                    }
+                  }
+                },
+                "minContains": 0,
+                "maxContains": 3
+              },
+              {
+                "contains": {
+                  "type": "object",
+                  "required": [
+                    "type"
+                  ],
+                  "properties": {
+                    "type": {
+                      "const": "audio"
+                    }
+                  }
+                },
+                "minContains": 0,
+                "maxContains": 3
+              }
+            ],
+            "anyOf": [
+              {
+                "items": {
+                  "not": {
+                    "type": "object",
+                    "required": [
+                      "role"
+                    ],
+                    "properties": {
+                      "role": {
+                        "enum": [
+                          "first_frame",
+                          "last_frame"
+                        ]
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "minItems": 1,
+                "maxItems": 1,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "role"
+                  ],
+                  "properties": {
+                    "type": {
+                      "const": "image"
+                    },
+                    "role": {
+                      "const": "first_frame"
+                    }
+                  }
+                }
+              },
+              {
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "role"
+                  ],
+                  "properties": {
+                    "type": {
+                      "const": "image"
+                    },
+                    "role": {
+                      "enum": [
+                        "first_frame",
+                        "last_frame"
+                      ]
+                    }
+                  }
+                },
+                "allOf": [
+                  {
+                    "contains": {
+                      "type": "object",
+                      "required": [
+                        "role"
+                      ],
+                      "properties": {
+                        "role": {
+                          "const": "first_frame"
+                        }
+                      }
+                    },
+                    "minContains": 1,
+                    "maxContains": 1
+                  },
+                  {
+                    "contains": {
+                      "type": "object",
+                      "required": [
+                        "role"
+                      ],
+                      "properties": {
+                        "role": {
+                          "const": "last_frame"
+                        }
+                      }
+                    },
+                    "minContains": 1,
+                    "maxContains": 1
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "VideoRequestError": {
+        "title": "输入错误",
+        "type": "object",
+        "required": [
+          "code",
+          "message",
+          "data"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "错误标识，例如 plugin_request_invalid"
+          },
+          "message": {
+            "type": "string",
+            "description": "具体错误原因；根据提示检查参数和素材后重试。"
+          },
+          "data": {
+            "type": "null",
+            "description": "无任务数据"
+          }
+        }
+      },
+      "inputReference": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "url"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "image",
+              "video",
+              "audio"
+            ],
+            "description": "媒体类型"
+          },
+          "url": {
+            "$ref": "#/components/schemas/mediaUrl"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "reference",
+              "first_frame",
+              "last_frame"
+            ],
+            "default": "reference",
+            "description": "素材用途，首帧和尾帧仅适用于图片"
+          }
+        },
+        "if": {
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "enum": [
+                "video",
+                "audio"
+              ]
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "role": {
+              "const": "reference"
+            }
+          }
+        }
+      },
+      "mediaUrl": {
+        "type": "string",
+        "format": "uri",
+        "pattern": "^https?://",
+        "description": "生成期间持续可访问的 HTTP(S) URL"
+      }
+    }
+  },
+  "paths": {
+    "/v1/videos": {
+      "post": {
+        "tags": [
+          "XH 视频"
+        ],
+        "operationId": "createXhSeedance20Special",
+        "summary": "XH Seedance 2.0 特价版 视频生成",
+        "description": "使用 JSON 提交异步视频任务。保存响应 id，使用同一 API 密钥查询任务和下载产物。 任务完成后，使用查询结果中的 url_path 下载视频；相对路径需拼接 API 服务地址，并携带同一 API 密钥。",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VideoGenerationRequest"
+              },
+              "examples": {
+                "text": {
+                  "summary": "文生视频",
+                  "value": {
+                    "model": "xh-seedance-2-0-special",
+                    "prompt": "清晨湖面，一只纸船缓缓漂行，镜头平稳推进",
+                    "seconds": 15,
+                    "resolution": "720p",
+                    "aspect_ratio": "9:16"
+                  }
+                },
+                "reference": {
+                  "summary": "参考素材生成视频",
+                  "value": {
+                    "model": "xh-seedance-2-0-special",
+                    "prompt": "保持参考角色的外观，生成一段自然流畅的视频",
+                    "seconds": 15,
+                    "resolution": "720p",
+                    "aspect_ratio": "9:16",
+                    "input_references": [
+                      {
+                        "type": "image",
+                        "url": "https://example.com/character.jpg",
+                        "role": "reference"
+                      },
+                      {
+                        "type": "video",
+                        "url": "https://example.com/motion.mp4",
+                        "role": "reference"
+                      },
+                      {
+                        "type": "audio",
+                        "url": "https://example.com/music.mp3",
+                        "role": "reference"
+                      }
+                    ]
+                  }
+                },
+                "first_frame": {
+                  "summary": "首帧生成视频",
+                  "value": {
+                    "model": "xh-seedance-2-0-special",
+                    "prompt": "镜头缓慢推进，水面泛起涟漪",
+                    "seconds": 15,
+                    "resolution": "720p",
+                    "aspect_ratio": "9:16",
+                    "input_references": [
+                      {
+                        "type": "image",
+                        "role": "first_frame",
+                        "url": "https://example.com/first.png"
+                      }
+                    ]
+                  }
+                },
+                "first_last_frame": {
+                  "summary": "首尾帧生成视频",
+                  "value": {
+                    "model": "xh-seedance-2-0-special",
+                    "prompt": "镜头缓慢推进，水面泛起涟漪",
+                    "seconds": 15,
+                    "resolution": "720p",
+                    "aspect_ratio": "9:16",
+                    "input_references": [
+                      {
+                        "type": "image",
+                        "role": "first_frame",
+                        "url": "https://example.com/first.png"
+                      },
+                      {
+                        "type": "image",
+                        "role": "last_frame",
+                        "url": "https://example.com/last.png"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "视频任务对象；通过 status 区分生成中、成功和任务失败。任务失败仍使用此响应结构。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VideoTask"
+                },
+                "examples": {
+                  "generating": {
+                    "summary": "生成中",
+                    "value": {
+                      "id": "video_example",
+                      "object": "video",
+                      "model": "xh-seedance-2-0-special",
+                      "status": "in_progress",
+                      "progress": 0,
+                      "created_at": 1793851200,
+                      "error": null
+                    }
+                  },
+                  "completed": {
+                    "summary": "成功",
+                    "value": {
+                      "id": "video_example",
+                      "object": "video",
+                      "model": "xh-seedance-2-0-special",
+                      "status": "completed",
+                      "progress": 100,
+                      "created_at": 1793851200,
+                      "error": null,
+                      "completed_at": 1793851260,
+                      "url_path": "/v1/videos/video_example/content"
+                    }
+                  },
+                  "failed": {
+                    "summary": "错误",
+                    "value": {
+                      "id": "video_example",
+                      "object": "video",
+                      "model": "xh-seedance-2-0-special",
+                      "status": "failed",
+                      "progress": 0,
+                      "created_at": 1793851200,
+                      "error": {
+                        "message": "视频生成失败，请检查输入素材后重试"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "输入错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VideoRequestError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

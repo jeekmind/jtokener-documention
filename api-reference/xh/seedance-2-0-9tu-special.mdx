@@ -1,0 +1,96 @@
+---
+title: "XH Seedance 2.0 九图特价版"
+description: "使用 XH Seedance 2.0 九图特价版生成视频，查看时长、比例、素材限制和请求示例。"
+openapi: "api-reference/xh/seedance-2-0-9tu-special.openapi.json POST /v1/videos"
+---
+
+## 参数与素材规则
+
+`model` 必填，调用名为 `xh-seedance-2-0-9tu-special`。`prompt` 必填，不能仅包含空白字符，最多 8000 字符。你可以只提供提示词生成视频，也可以提供下表支持的参考素材。每个任务生成一条视频。
+
+| 参数 | 支持范围 | 默认值 |
+| --- | --- | --- |
+| `seconds` | 15 秒，整数 | 15 |
+| `resolution` | `720p`，区分大小写 | `720p` |
+| `aspect_ratio` | `9:16`、`16:9` | `9:16` |
+
+`aspect_ratio` 仅接受上表列出的固定比例，不支持 `media_adaptive`。
+
+| 参考素材类型 | 数量上限 |
+| --- | --- |
+| 图片 `image` | 9 张 |
+| 视频 `video` | 不支持 |
+| 音频 `audio` | 不支持 |
+
+素材使用 `input_references` 对象数组，每项包含 `type` 和 HTTP(S) `url`。普通参考素材的 `role` 为 `reference`，省略时使用该值。各类型分别限制数量。
+
+请确保素材链接在生成期间持续可访问。素材大小、编码和实际时长限制以素材校验结果为准。示例素材地址为占位符，调用前请替换。
+
+### 素材用途
+
+本模型仅支持文生视频和普通参考素材，不支持 `first_frame` 或 `last_frame`。
+
+仅接受 JSON 请求与素材 URL，不接受 multipart 或 Base64。不支持回调、工具或生成选项，请省略 `callback_url`、`provider_tools` 和 `options`。音频生成开关、随机种子、水印和尾帧返回均不可设置。未知字段会被拒绝。
+
+## 请求示例
+
+```bash
+curl 'https://tokener.jeekmind.com/v1/videos' \
+  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "model": "xh-seedance-2-0-9tu-special",
+  "prompt": "清晨湖面，一只纸船缓缓漂行，镜头平稳推进",
+  "seconds": 15,
+  "resolution": "720p",
+  "aspect_ratio": "9:16"
+}'
+```
+
+### 参考素材生成视频
+
+```json
+{
+  "model": "xh-seedance-2-0-9tu-special",
+  "prompt": "保持参考角色的外观，生成一段自然流畅的视频",
+  "seconds": 15,
+  "resolution": "720p",
+  "aspect_ratio": "9:16",
+  "input_references": [
+    {
+      "type": "image",
+      "url": "https://example.com/character.jpg",
+      "role": "reference"
+    }
+  ]
+}
+```
+
+## 查询与下载
+
+提交后保存返回的 `id`，使用提交时的同一技元 API 密钥[查询视频任务](/api-reference/videos/retrieve)：
+
+```bash
+curl 'https://tokener.jeekmind.com/v1/videos/video_example' \
+  -H 'Authorization: Bearer YOUR_API_KEY'
+```
+
+将 `video_example` 替换为返回的 `id`。任务为 `queued` 或 `in_progress` 时，继续查询同一任务。`unknown` 表示暂时无法确定状态，请稍后查询同一任务，避免重复提交。任务为 `failed` 时，读取 `error.message`，根据提示检查参数和素材。
+
+当 `status` 为 `completed` 时，使用返回的 `url_path` 下载主视频。该字段为相对路径，需拼接 API 服务地址，并携带同一 API 密钥：
+
+```bash
+API_BASE_URL='https://tokener.jeekmind.com'
+# 从成功查询结果复制 url_path，以下仅为示例值
+VIDEO_PATH='/v1/videos/video_example/content'
+
+curl "${API_BASE_URL}${VIDEO_PATH}" \
+  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -o video.mp4
+```
+
+本渠道只提供主视频。生成期间不保证提供实时进度。请在生成成功后尽快下载并保存视频，下载链接不保证长期有效。
+
+查询响应的 `final_cost` 表示本次任务的最终费用，单位为人民币元。任务完成且费用可用时返回非负数，其他情况为 `null`；`null` 不表示免费。具体价格请查看[模型广场](https://tokener.jeekmind.com/pricing)。
+
+渠道支持的全部模型见 [XH 渠道](/channels/xh)。

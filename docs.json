@@ -40,7 +40,7 @@
                                 "group": "渠道介绍",
                                 "pages": [
                                     "channels/zy",  "channels/tyy", "channels/hc",  "channels/myu", "channels/me",
-                                    "channels/ki",  "channels/po"
+                                    "channels/ki",  "channels/po", "channels/xh"
                                 ]
                             },
                             {
@@ -55,7 +55,11 @@
                                     "api-reference/tyy/seedance20",
                                     "api-reference/tyy/seedance20-fast",
                                     "api-reference/tyy/seedance20-mini",
-                                    "api-reference/po/seedance25-tj"
+                                    "api-reference/po/seedance25-tj",
+                                    "api-reference/xh/seedance-2-0-9tu-special",
+                                    "api-reference/xh/seedance-2-0-manju-special",
+                                    "api-reference/xh/seedance-2-5-special",
+                                    "api-reference/xh/seedance-2-0-special"
                                 ]
                             },
                             {
@@ -68,7 +72,7 @@
                                 ]
                             },
                             { "group": "MiniMax 系列", "pages": ["api-reference/me/minimax-h3"] },
-                            { "group": "Magi 系列", "pages": ["api-reference/ki/magi-2"] },
+                            { "group": "Magi 系列", "pages": ["api-reference/ki/magi-2", "api-reference/xh/magi-2", "api-reference/xh/magi-2-special"] },
                             {
                                 "group": "开发中文档",
                                 "pages": [

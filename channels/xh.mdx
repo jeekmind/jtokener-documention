@@ -1,0 +1,35 @@
+---
+title: "XH 渠道"
+description: "查看 XH 渠道六个视频模型的参数差异和调用入口。"
+---
+
+通过技元 API 密钥调用以下模型。全部模型支持文生视频和普通参考素材。时长、比例和帧模式因模型而异，参数及示例见对应文档。
+
+## 模型对比
+
+| 模型文档 | 调用名 | 秒数（默认） | 分辨率 | 默认比例 | 图片 / 视频 / 音频上限 | 帧模式 |
+| --- | --- | --- | --- | --- | --- | --- |
+| [XH Magi-2](/api-reference/xh/magi-2) | `xh-magi-2` | 4–30（5） | `1080p` | `16:9` | 10 / 3 / 5 | 无 |
+| [XH Magi-2 特价版](/api-reference/xh/magi-2-special) | `xh-magi-2-special` | 5–30（12） | `1080p` | `16:9` | 10 / 3 / 3 | 首帧 |
+| [XH Seedance 2.0 九图特价版](/api-reference/xh/seedance-2-0-9tu-special) | `xh-seedance-2-0-9tu-special` | 15（15） | `720p` | `9:16` | 9 / 0 / 0 | 无 |
+| [XH Seedance 2.0 漫剧特价版](/api-reference/xh/seedance-2-0-manju-special) | `xh-seedance-2-0-manju-special` | 5、10、15（15） | `720p` | `16:9` | 9 / 0 / 0 | 首帧 |
+| [XH Seedance 2.5 特价版](/api-reference/xh/seedance-2-5-special) | `xh-seedance-2-5-special` | 30（30） | `720p` | `9:16` | 30 / 10 / 10 | 无 |
+| [XH Seedance 2.0 特价版](/api-reference/xh/seedance-2-0-special) | `xh-seedance-2-0-special` | 15（15） | `720p` | `9:16` | 9 / 3 / 3 | 首帧、首尾帧 |
+
+Magi-2 特价版的普通纯图片参考至少需要两张；使用单图首帧时，必须显式指定 `role: "first_frame"`。普通参考图片不会自动作为首帧。帧模式不能与普通参考素材混用。
+
+九图和漫剧特价版仅接受图片素材。全部模型仅接受 JSON 请求和 HTTP(S) 素材 URL，不支持 Base64、文件直传、回调、工具或生成选项。
+
+## 调用流程
+
+1. 使用 `POST /v1/videos` 提交任务，`model` 使用上表完整调用名。
+2. 保存返回的 `id`，通过 `GET /v1/videos/{id}` 查询。
+3. 当 `status` 为 `completed` 时，使用查询结果中的 `url_path` 下载视频。
+
+接口基础地址为 `https://tokener.jeekmind.com`。提交、查询和下载均使用同一技元 API 密钥。密钥获取方式见[快速入门](/user-guide/start/quickstart)。
+
+`queued` 和 `in_progress` 表示任务尚未完成；`unknown` 表示暂时无法确定状态，请继续查询同一任务，避免重复提交。任务为 `failed` 时，查看 `error.message`。
+
+`url_path` 是相对路径，下载前需拼接 API 服务地址。本渠道只提供主视频。请在生成成功后尽快下载并保存视频，下载链接不保证长期有效。
+
+查询响应的 `final_cost` 表示本次任务的最终费用，单位为人民币元。任务完成且费用可用时返回非负数，其他情况为 `null`；`null` 不表示免费。详见[查询视频任务](/api-reference/videos/retrieve)。具体价格请查看[模型广场](https://tokener.jeekmind.com/pricing)。
