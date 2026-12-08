@@ -9,3 +9,26 @@ description: "通过 XJ 透传渠道接入 Seed TTS 3.0，查看接入流程和�
 
 调用前，请在[模型广场](https://tokener.jeekmind.com/pricing)确认当前模型的可用性、完整调用名和价格。
 
+## API 密钥填写方式
+
+在 `X-Api-Key` 请求头中直接填写技元 API 密钥：
+
+```text
+X-Api-Key: <你的技元 API 密钥>
+Content-Type: application/json
+```
+
+`X-Api-Key` 的值仅填写密钥本身，不加 `Bearer ` 前缀。使用官方示例时，将其中的 API Key 替换为技元 API 密钥。
+
+## 计费方式
+
+按[官方 TTS 3.0 计费说明](https://docs.volcengine.com/docs/doubao-voice/seed-tts-3-0-intro?lang=zh)，语音合成按输入文本的字符数计费：
+
+- 每个汉字（含日文汉字）计为 2 个计费字符。
+- 英文字母、希腊字母、日文平假名和片假名，每个计为 1 个计费字符。
+- 标点、特殊符号、空格和回车，每个也计为 1 个计费字符。
+
+例如，`你好，world!` 包含 2 个汉字、5 个英文字母和 2 个标点，共计 11 个计费字符。
+
+通过技元调用时，具体单价请查看[模型广场](https://tokener.jeekmind.com/pricing)中的 XJ Seed TTS 3.0 价格。
+

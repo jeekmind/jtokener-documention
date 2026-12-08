@@ -35,14 +35,21 @@ https://tokener.jeekmind.com/doubao/api/v3/contents/generations/tasks
 
 ### 替换鉴权信息和模型调用名
 
-所有请求均使用技元 API 密钥：
+视频请求使用以下请求头传入技元 API 密钥：
 
 ```text
 Authorization: Bearer <你的技元 API 密钥>
 Content-Type: application/json
 ```
 
-将官方示例中的 API Key 鉴权替换为上述请求头。无需填写火山引擎 API Key。
+TTS 语音合成请求使用 `X-Api-Key`，直接填写技元 API 密钥：
+
+```text
+X-Api-Key: <你的技元 API 密钥>
+Content-Type: application/json
+```
+
+TTS 的 `X-Api-Key` 值仅填写密钥本身，不加 `Bearer ` 前缀。将官方示例中的 API Key 替换为技元 API 密钥。
 
 视频请求的 `model` 填写模型广场中的完整调用名。语音合成请求的 `model_id` 使用 `doubao-seed-tts-3.0`。XJ 是渠道名称，请直接复制模型调用名，不要自行添加 `xj-` 前缀。
 
@@ -62,9 +69,21 @@ Content-Type: application/json
 
 1. 打开[语音合成 3.0 HTTP 流式接口文档](https://docs.volcengine.com/docs/doubao-voice/seed-tts-3-0-http-streaming?lang=zh)，选择适用于该模型的音色，取得 `voice_id`。
 2. 按官方格式准备合成文本和语音选项，`model_id` 使用 `doubao-seed-tts-3.0`。
-3. 向 `POST /doubao/api/v3/text-to-speech/{voice_id}/streaming` 发送请求，将 `{voice_id}` 替换为所选音色 ID。
+3. 向 `POST /doubao/api/v3/text-to-speech/{voice_id}/streaming` 发送请求，将 `{voice_id}` 替换为所选音色 ID，并在 `X-Api-Key` 请求头中填写技元 API 密钥。
 4. 按官方协议逐行解析返回的 JSONL 事件，提取音频数据并播放或保存，持续读取至流结束。
 
 该入口返回流式事件，音频数据的解码方式和结束事件的判断请查看官方文档。
 
 当前 Audio 接入范围为语音合成 3.0 HTTP 流式接口。声音复刻训练、音色管理和 WebSocket 接口不在本页接入范围内。
+
+### TTS 计费方式
+
+按[官方 TTS 3.0 计费说明](https://docs.volcengine.com/docs/doubao-voice/seed-tts-3-0-intro?lang=zh)，语音合成按输入文本的字符数计费：
+
+- 每个汉字（含日文汉字）计为 2 个计费字符。
+- 英文字母、希腊字母、日文平假名和片假名，每个计为 1 个计费字符。
+- 标点、特殊符号、空格和回车，每个也计为 1 个计费字符。
+
+例如，`你好，world!` 包含 2 个汉字、5 个英文字母和 2 个标点，共计 11 个计费字符。
+
+通过技元调用时，具体单价请查看[模型广场](https://tokener.jeekmind.com/pricing)中的 XJ Seed TTS 3.0 价格。
