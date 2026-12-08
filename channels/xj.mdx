@@ -1,0 +1,70 @@
+---
+title: "XJ 渠道"
+description: "通过 XJ 透传渠道接入 Doubao Seedance 2.x 视频和 Audio 语音模型，按官方文档完成调用。"
+---
+
+XJ 是透传渠道。你可以使用技元 API 密钥，按火山引擎官方接口格式调用 Doubao Seedance 2.x 视频和 Audio 语音模型。
+
+本页介绍接入流程。请求参数、响应字段和素材要求请查看对应的官方文档。
+
+## 模型与官方文档
+
+| 模型系列 | 用途 | 官方文档 |
+| --- | --- | --- |
+| Doubao Seedance 2.x | 视频生成 | [创建视频生成任务](https://docs.volcengine.com/docs/ark/create-video-generation-task-api)、[查询视频生成任务](https://docs.volcengine.com/docs/ark/get-video-generation-task-api) |
+| Audio：Doubao Seed TTS 3.0 | 语音合成 | [语音合成 3.0 HTTP 流式接口](https://docs.volcengine.com/docs/doubao-voice/seed-tts-3-0-http-streaming?lang=zh) |
+
+前往[模型广场](https://tokener.jeekmind.com/pricing)，确认 XJ 渠道当前可用的模型、完整调用名和价格。不同模型版本支持的能力和参数可能不同，请选择与调用模型一致的官方说明。
+
+## 接入准备
+
+1. 按[快速入门](/user-guide/start/quickstart)创建并复制技元 API 密钥。
+2. 在模型广场选择 XJ 渠道模型，复制完整调用名。
+3. 打开上表中的官方文档，准备请求内容和所需素材。
+4. 将官方示例中的服务地址、鉴权信息和模型调用名替换为技元对应值。
+
+### 替换服务地址
+
+服务地址使用 `https://tokener.jeekmind.com`，透传路径以 `/doubao` 开头。将官方请求主机替换为 `https://tokener.jeekmind.com/doubao`，保留其后的 `/api/v3/...` 路径。
+
+例如，官方路径 `/api/v3/contents/generations/tasks` 对应的技元请求地址为：
+
+```text
+https://tokener.jeekmind.com/doubao/api/v3/contents/generations/tasks
+```
+
+### 替换鉴权信息和模型调用名
+
+所有请求均使用技元 API 密钥：
+
+```text
+Authorization: Bearer <你的技元 API 密钥>
+Content-Type: application/json
+```
+
+将官方示例中的 API Key 鉴权替换为上述请求头。无需填写火山引擎 API Key。
+
+视频请求的 `model` 填写模型广场中的完整调用名。语音合成请求的 `model_id` 使用 `doubao-seed-tts-3.0`。XJ 是渠道名称，请直接复制模型调用名，不要自行添加 `xj-` 前缀。
+
+## Doubao 视频接入流程
+
+1. 按官方[创建视频生成任务](https://docs.volcengine.com/docs/ark/create-video-generation-task-api)文档准备请求体。
+2. 向 `POST /doubao/api/v3/contents/generations/tasks` 提交请求。
+3. 保存提交响应中的 `id`。
+4. 参照官方[查询视频生成任务](https://docs.volcengine.com/docs/ark/get-video-generation-task-api)文档，使用同一技元 API 密钥，请求 `GET /doubao/api/v3/contents/generations/tasks/{id}`，持续查询该任务。
+5. 当 `status` 为 `succeeded` 时，按官方响应说明获取视频地址，并下载保存。
+
+`queued` 和 `running` 表示任务尚未完成，请继续查询；`failed` 表示任务失败，请查看返回的错误信息。
+
+本渠道的视频透传调用不支持 `callback_url`，请使用轮询查询结果。
+
+## Audio 语音接入流程
+
+1. 打开[语音合成 3.0 HTTP 流式接口文档](https://docs.volcengine.com/docs/doubao-voice/seed-tts-3-0-http-streaming?lang=zh)，选择适用于该模型的音色，取得 `voice_id`。
+2. 按官方格式准备合成文本和语音选项，`model_id` 使用 `doubao-seed-tts-3.0`。
+3. 向 `POST /doubao/api/v3/text-to-speech/{voice_id}/streaming` 发送请求，将 `{voice_id}` 替换为所选音色 ID。
+4. 按官方协议逐行解析返回的 JSONL 事件，提取音频数据并播放或保存，持续读取至流结束。
+
+该入口返回流式事件，音频数据的解码方式和结束事件的判断请查看官方文档。
+
+当前 Audio 接入范围为语音合成 3.0 HTTP 流式接口。声音复刻训练、音色管理和 WebSocket 接口不在本页接入范围内。

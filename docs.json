@@ -40,7 +40,7 @@
                                 "group": "渠道介绍",
                                 "pages": [
                                     "channels/zy",  "channels/tyy", "channels/hc",  "channels/myu", "channels/me",
-                                    "channels/ki",  "channels/po", "channels/xh"
+                                    "channels/ki",  "channels/po", "channels/xh", "channels/xj"
                                 ]
                             },
                             {
@@ -59,8 +59,17 @@
                                     "api-reference/xh/seedance-2-0-9tu-special",
                                     "api-reference/xh/seedance-2-0-manju-special",
                                     "api-reference/xh/seedance-2-5-special",
-                                    "api-reference/xh/seedance-2-0-special"
+                                    "api-reference/xh/seedance-2-0-special",
+                                    "api-reference/xj/seedance25",
+                                    "api-reference/xj/seedance25-flash",
+                                    "api-reference/xj/seedance20",
+                                    "api-reference/xj/seedance20-fast",
+                                    "api-reference/xj/seedance20-mini"
                                 ]
+                            },
+                            {
+                                "group": "Audio 系列",
+                                "pages": ["api-reference/xj/seed-tts-30"]
                             },
                             {
                                 "group": "通义万相系列",
