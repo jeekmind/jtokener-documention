@@ -1,0 +1,46 @@
+---
+title: "DR 渠道"
+description: "查看 DR 渠道的 Seedance 视频模型和 Seedream 5.5 图片模型，以及各模型的调用入口。"
+---
+
+你可以使用技元 API 密钥调用 DR 渠道的视频和图片模型。接口基础地址为 `https://tokener.jeekmind.com`，请求使用 JSON。
+
+## 模型与入口
+
+| 模型文档 | 完整调用名 | 接口 |
+| --- | --- | --- |
+| [DR Seedance 2.0](/api-reference/dr/seedance20) | `dr-doubao-seedance-2-0-260128-3` | `POST /v1/videos` |
+| [DR Seedance 2.5](/api-reference/dr/seedance25) | `dr-doubao-seedance-2-5-260628-3` | `POST /v1/videos` |
+| [DR Seedream 5.5 生成图片](/api-reference/dr/seedream55) | `dr-seedream-5-5` | `POST /v1/images/generations` |
+| [DR Seedream 5.5 编辑图片](/api-reference/dr/seedream55-edits) | `dr-seedream-5-5` | `POST /v1/images/edits` |
+
+按[快速入门](/user-guide/start/quickstart)获取密钥，请求头使用 `Authorization: Bearer YOUR_API_KEY` 和 `Content-Type: application/json`。`model` 使用上表完整调用名，保留 `dr-` 前缀。
+
+## 视频生成
+
+两个 Seedance 模型均支持文本、图片、视频、音频参考和首尾帧。`prompt` 和 `input_references` 至少提供一项。默认时长为 5 秒，分辨率为 `480p`，水印关闭；比例、音频和尾帧开关省略时不指定。
+
+| 模型 | 时长 | 图片 / 视频 / 音频上限 | 额外选项 |
+| --- | --- | --- | --- |
+| Seedance 2.0 | 4–15 秒或 `-1` | 9 / 3 / 3 | 不接受纯音频参考 |
+| Seedance 2.5 | 4–30 秒或 `-1` | 30 / 10 / 10 | 任务模式 `auto/reference/edit/extend`，输出 `mp4/mov` |
+
+`-1` 表示智能选择时长。两模型均支持 `4K` 分辨率、`media_adaptive` 比例。素材组合、首尾帧、编辑和延长限制见对应模型文档。
+
+1. 使用 `POST /v1/videos` 提交任务，保存响应中的 `id`。
+2. 使用同一密钥请求 `GET /v1/videos/{id}` [查询任务](/api-reference/videos/retrieve)。
+3. 当 `status` 为 `completed` 时，通过 `url_path` [下载视频](/api-reference/videos/content)。相对路径需拼接接口基础地址，下载时携带同一密钥。
+
+`queued` 和 `in_progress` 表示任务尚未完成；`unknown` 时继续查询同一任务，避免重复提交；`failed` 时查看 `error.message`。响应包含尾帧时，可通过 `url_path_last_frame` 下载。请及时保存产物。
+
+查询响应中的 `final_cost` 表示最终费用，单位为人民币元。任务完成且费用可用时返回非负数，其他情况为 `null`；`null` 不表示免费。
+
+## 图片生成与编辑
+
+Seedream 5.5 使用同步接口。请求完成后返回 HTTP `200`，从 `data[].url` 或 `data[].b64_json` 获取图片结果，无需查询任务。
+
+生成图片时省略 `images`；编辑图片时必须提供 1–10 张 HTTP(S) URL 或 Base64 data URL 参考图。默认输出尺寸为 `2048x2048`，每次输出一张图片。生成入口支持 URL 或 Base64 响应；编辑入口不接受 `response_format`。支持 PNG/JPEG 输出和透明背景（仅 PNG），不接受图片 `watermark`。总像素须为 921,600–8,294,400，宽高比为 1/16–16。不支持文件上传或流式响应。
+
+请求参数和示例见[生成图片](/api-reference/dr/seedream55)与[编辑图片](/api-reference/dr/seedream55-edits)。请及时下载并保存图片，链接不保证长期有效。
+
+价格请查看[模型广场](https://tokener.jeekmind.com/pricing)。HTTP 错误见[错误处理](/api-reference/errors)。

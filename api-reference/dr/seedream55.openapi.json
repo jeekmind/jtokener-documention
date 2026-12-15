@@ -1,0 +1,328 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "DR Seedream 5.5",
+    "version": "1.0.0",
+    "description": "同步生成和编辑图片，每次输出一张。生成入口支持 URL 或 Base64 响应。"
+  },
+  "servers": [
+    {
+      "url": "https://tokener.jeekmind.com"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "技元 API 密钥"
+      }
+    },
+    "schemas": {
+      "ImageResponse": {
+        "type": "object",
+        "required": [
+          "created",
+          "data"
+        ],
+        "properties": {
+          "created": {
+            "type": "integer",
+            "description": "图片创建时间，Unix 秒级时间戳。"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "url": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "生成图片的下载 URL，请及时下载保存。"
+                },
+                "b64_json": {
+                  "type": "string",
+                  "description": "Base64 图片内容。"
+                }
+              },
+              "anyOf": [
+                {
+                  "required": [
+                    "url"
+                  ]
+                },
+                {
+                  "required": [
+                    "b64_json"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      "ImageGenerationRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "const": "dr-seedream-5-5"
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "maxLength": 32000
+          },
+          "size": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,4}x[1-9][0-9]{0,4}$",
+            "default": "2048x2048",
+            "description": "WIDTHxHEIGHT，默认 2048x2048；总像素 921600–8294400，宽高比 1/16–16。"
+          },
+          "response_format": {
+            "enum": [
+              "url",
+              "b64_json"
+            ]
+          },
+          "output_format": {
+            "enum": [
+              "png",
+              "jpeg"
+            ]
+          },
+          "background": {
+            "enum": [
+              "auto",
+              "transparent",
+              "opaque"
+            ],
+            "description": "透明背景仅支持 PNG，省略输出格式时使用 PNG。"
+          }
+        },
+        "required": [
+          "model",
+          "prompt"
+        ],
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "background": {
+                  "const": "transparent"
+                }
+              },
+              "required": [
+                "background"
+              ],
+              "type": "object"
+            },
+            "then": {
+              "properties": {
+                "output_format": {
+                  "const": "png"
+                }
+              },
+              "type": "object"
+            }
+          }
+        ]
+      },
+      "ImageEditRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "const": "dr-seedream-5-5"
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "maxLength": 32000
+          },
+          "size": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,4}x[1-9][0-9]{0,4}$",
+            "default": "2048x2048",
+            "description": "WIDTHxHEIGHT，默认 2048x2048；总像素 921600–8294400，宽高比 1/16–16。"
+          },
+          "images": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 10,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "image_url": {
+                  "type": "string",
+                  "format": "uri",
+                  "pattern": "^(?:https?://[^\\s/?#]+(?:[/?#]\\S*)?|data:image/[a-z0-9.+-]+;base64,[A-Za-z0-9+/]+={0,2})$",
+                  "maxLength": 20971520
+                }
+              },
+              "required": [
+                "image_url"
+              ]
+            }
+          },
+          "output_format": {
+            "enum": [
+              "png",
+              "jpeg"
+            ]
+          },
+          "background": {
+            "enum": [
+              "auto",
+              "transparent",
+              "opaque"
+            ],
+            "description": "透明背景仅支持 PNG，省略输出格式时使用 PNG。"
+          }
+        },
+        "required": [
+          "model",
+          "prompt",
+          "images"
+        ],
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "background": {
+                  "const": "transparent"
+                }
+              },
+              "required": [
+                "background"
+              ],
+              "type": "object"
+            },
+            "then": {
+              "properties": {
+                "output_format": {
+                  "const": "png"
+                }
+              },
+              "type": "object"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "paths": {
+    "/v1/images/generations": {
+      "post": {
+        "operationId": "drSeedream55Generate",
+        "summary": "DR Seedream 5.5 生成图片",
+        "description": "同步返回图片结果。",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImageGenerationRequest"
+              },
+              "example": {
+                "model": "dr-seedream-5-5",
+                "prompt": "白色背景的蓝色陶瓷杯产品图，柔和光线",
+                "size": "2048x2048",
+                "output_format": "png",
+                "response_format": "url"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "图片生成成功。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImageResponse"
+                },
+                "example": {
+                  "created": 1797301121,
+                  "data": [
+                    {
+                      "url": "https://example.com/result.png"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "输入错误，请检查参数、图片 URL 和所选模型的限制。"
+          }
+        }
+      }
+    },
+    "/v1/images/edits": {
+      "post": {
+        "operationId": "drSeedream55Edit",
+        "summary": "DR Seedream 5.5 编辑图片",
+        "description": "同步返回图片结果。",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImageEditRequest"
+              },
+              "example": {
+                "model": "dr-seedream-5-5",
+                "prompt": "将背景改为浅灰色，保留杯子的外观和位置",
+                "size": "2048x2048",
+                "images": [
+                  {
+                    "image_url": "https://example.com/cup.png"
+                  }
+                ],
+                "output_format": "png"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "图片生成成功。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImageResponse"
+                },
+                "example": {
+                  "created": 1797301121,
+                  "data": [
+                    {
+                      "url": "https://example.com/result.png"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "输入错误，请检查参数、图片 URL 和所选模型的限制。"
+          }
+        }
+      }
+    }
+  }
+}
