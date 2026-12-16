@@ -9,7 +9,7 @@ description: "查看 AI 渠道的 Seedance 视频和 Seedream 图片模型、调
 | --- | --- | --- |
 | [Seedance 2.0 Fast](/api-reference/ai/seedance20-fast) | `ai-doubao-seedance-2-0-fast-260128` | `480p`、`720p` |
 | [Seedance 2.0 Mini](/api-reference/ai/seedance20-mini) | `ai-doubao-seedance-2-0-mini-260615` | `480p`、`720p` |
-| [Seedance 2.0 VIP](/api-reference/ai/seedance20) | `ai-doubao-seedance-2-0-260128` | `480p`、`720p`、`1080p`、`4K` |
+| [Seedance 2.0](/api-reference/ai/seedance20) | `ai-doubao-seedance-2-0-260128` | `480p`、`720p`、`1080p`、`4K` |
 | [Seedance 2.5](/api-reference/ai/seedance25) | `ai-doubao-seedance-2-5-260628` | `480p`、`720p`、`1080p`、`4K` |
 | [Seedream 5.5](/api-reference/ai/seedream55) | `ai-doubao-seedream-5-5-261028` | `1.5K`、`2K`、`3K` |
 
@@ -23,6 +23,6 @@ description: "查看 AI 渠道的 Seedance 视频和 Seedream 图片模型、调
 
 ## 图片
 
-向 `POST /ai/v1/images/generations/async` 提交单张图片生成任务，保存响应中的 `task.task_id`。通过 `GET /ai/v1/images/tasks/{task_id}` 查询，成功后从 `data[]` 获取图片。
+向 `POST /v1/images/generations/async` 提交单张图片生成或编辑任务，保存响应中的 `task.task_id`。通过 `GET /v1/images/tasks/{task_id}` 查询，成功后从 `data[]` 获取图片。
 
 视频价格按计费秒数计算，档位、分辨率和是否带参考视频会影响单价。图片价格按请求计算，取决于尺寸档位。请在调用前查看[模型广场](https://tokener.jeekmind.com/pricing)的可用性和价格。

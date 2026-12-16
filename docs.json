@@ -75,7 +75,7 @@
                             },
                             {
                                 "group": "Seedream 系列",
-                                "pages": ["api-reference/dr/seedream55", "api-reference/dr/seedream55-edits", "api-reference/ai/seedream55", "api-reference/ai/image-task"]
+                                "pages": ["api-reference/dr/seedream55", "api-reference/dr/seedream55-edits", "api-reference/ai/seedream55"]
                             },
                             {
                                 "group": "Audio 系列",

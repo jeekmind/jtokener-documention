@@ -1,245 +1,438 @@
 {
-    "openapi"   : "3.1.0",
-    "info"      : {"title": "AI Seedream 5.5", "version": "1.0.0"},
-    "servers"   : [ {"url": "https://tokener.jeekmind.com"} ],
-    "security"  : [ {"bearerAuth": []} ],
-    "paths"     : {
-        "/ai/v1/images/generations/async": {
-            "post": {
-                "operationId": "submitAiSeedream55",
-                "summary"    : "提交异步图片生成任务",
-                "requestBody": {
-                    "required": true,
-                    "content" : {
-                        "application/json": {
-                            "schema" : {"$ref": "#/components/schemas/GenerationRequest"},
-                            "example": {
-                                "model"          : "ai-doubao-seedream-5-5-261028",
-                                "prompt"         : "桌上的白色陶瓷花瓶，柔和自然光",
-                                "size"           : "2K",
-                                "response_format": "url"
-                            }
-                        }
-                    }
-                },
-                "responses"  : {
-                    "202": {
-                        "description": "任务已受理",
-                        "content"    : {
-                            "application/json": {
-                                "schema" : {"$ref": "#/components/schemas/ImagePending"},
-                                "example": {
-                                    "created": 1797301121,
-                                    "data"   : [],
-                                    "task"   : {"task_id": "task_example", "status": "submitted", "error": null}
-                                }
-                            }
-                        }
-                    },
-                    "400": {"description": "输入参数无效"}
-                }
-            }
-        },
-        "/ai/v1/images/tasks/{task_id}"  : {
-            "get": {
-                "operationId": "retrieveAiImageTask",
-                "summary"    : "查询图片生成任务",
-                "parameters" : [
-                    {
-                        "name"       : "task_id",
-                        "in"         : "path",
-                        "required"   : true,
-                        "description": "提交响应的 task.task_id",
-                        "schema"     : {
-                            "description": "图片提交响应的 task.task_id，用于查询同一任务。",
-                            "type"       : "string",
-                            "minLength"  : 1
-                        },
-                        "example"    : "task_example"
-                    }
-                ],
-                "responses"  : {
-                    "200": {
-                        "description": "图片任务状态和结果",
-                        "content"    : {
-                            "application/json": {
-                                "schema" : {"$ref": "#/components/schemas/ImageTask"},
-                                "example": {
-                                    "created": 1797301121,
-                                    "data"   : [ {"url": "https://example.com/generated.png"} ],
-                                    "task"   : {"task_id": "task_example", "status": "success", "error": null}
-                                }
-                            }
-                        }
-                    },
-                    "404": {"description": "未找到任务"}
-                }
-            }
-        }
-    },
-    "components": {
-        "securitySchemes": { "bearerAuth": {"type": "http", "scheme": "bearer", "description": "技元 API 密钥"} },
-        "schemas"        : {
-            "GenerationRequest": {
-                "description"         : "客户端提交的生成请求，包含该模型适用的参数限制。必填字段为 `model`、`prompt`、`size`。",
-                "type"                : "object",
-                "additionalProperties": false,
-                "required"            : ["model", "prompt", "size"],
-                "properties"          : {
-                    "model"          : {
-                        "description": "此请求使用模型 ID `ai-doubao-seedream-5-5-261028`。",
-                        "const"      : "ai-doubao-seedream-5-5-261028"
-                    },
-                    "prompt"         : {
-                        "description": "用于描述生成内容的非空文本。",
-                        "type"       : "string",
-                        "minLength"  : 1,
-                        "pattern"    : "\\S"
-                    },
-                    "size"           : { "description": "图片输出尺寸档位，可选 1.5K、2K 或 3K。", "enum": ["1.5K", "2K", "3K"] },
-                    "n"              : {"description": "单次生成的图片数量，固定为 1。", "const": 1},
-                    "images"         : {
-                        "type"       : "array",
-                        "maxItems"   : 10,
-                        "description": "最多 10 张上游可访问的参考图，每张上游限制为 50 MiB",
-                        "items"      : {
-                            "description": "单张参考图的 HTTP(S) URL。",
-                            "type"       : "string",
-                            "format"     : "uri",
-                            "pattern"    : "^https?://[^\\s/?#]+"
-                        }
-                    },
-                    "watermark"      : {"description": "是否添加水印，适用范围由当前线路的能力约束。", "type": "boolean"},
-                    "response_format": { "description": "图片结果格式，可选 url 或 b64_json。", "enum": ["url", "b64_json"] }
-                }
-            },
-            "ImagePending"     : {
-                "description"         : "处理中响应的字段结构。必填字段为 `created`、`data`、`task`。",
-                "title"               : "处理中",
-                "type"                : "object",
-                "required"            : ["created", "data", "task"],
-                "additionalProperties": false,
-                "properties"          : {
-                    "created": {
-                        "description": "创建时间的 Unix 秒级时间戳，允许为 null 时表示时间未知。",
-                        "type"       : ["integer", "null"],
-                        "minimum"    : 0
-                    },
-                    "data"   : {"description": "图片结果数据。", "type": "array", "maxItems": 0},
-                    "task"   : {
-                        "description"         : "任务 ID、状态和错误信息。",
-                        "type"                : "object",
-                        "additionalProperties": false,
-                        "required"            : ["task_id", "status", "error"],
-                        "properties"          : {
-                            "task_id": {"description": "公开任务 ID，用于查询任务或下载结果。", "type": "string", "minLength": 1},
-                            "status" : {
-                                "description": "任务状态。此处可取 `not_start`、`submitted`、`queued`、`in_progress`、`unknown`。",
-                                "type"       : "string",
-                                "enum"       : ["not_start", "submitted", "queued", "in_progress", "unknown"]
-                            },
-                            "error"  : {"description": "此状态无错误详情，值为 null。", "type": "null"}
-                        }
-                    }
-                }
-            },
-            "ImageSuccess"     : {
-                "description"         : "成功响应的字段结构。必填字段为 `created`、`data`、`task`。",
-                "title"               : "成功",
-                "type"                : "object",
-                "required"            : ["created", "data", "task"],
-                "additionalProperties": false,
-                "properties"          : {
-                    "created": {
-                        "description": "创建时间的 Unix 秒级时间戳，允许为 null 时表示时间未知。",
-                        "type"       : ["integer", "null"],
-                        "minimum"    : 0
-                    },
-                    "data"   : {
-                        "description": "图片结果数据。",
-                        "type"       : "array",
-                        "minItems"   : 1,
-                        "maxItems"   : 1,
-                        "items"      : {
-                            "description": "一张输出图片的结果，至少提供 URL 或 Base64 内容。",
-                            "type"       : "object",
-                            "properties" : {
-                                "url"           : {"description": "生成图片的下载地址。", "type": "string", "format": "uri"},
-                                "b64_json"      : {
-                                    "description": "图片的 Base64 编码内容。",
-                                    "type"       : "string",
-                                    "minLength"  : 1
-                                },
-                                "revised_prompt": {"description": "上游返回的改写后提示词。", "type": "string"}
-                            },
-                            "anyOf"      : [
-                                { "description": "满足此分支时必须提供 `url`。",      "required": ["url"     ] },
-                                { "description": "满足此分支时必须提供 `b64_json`。", "required": ["b64_json"] }
-                            ]
-                        }
-                    },
-                    "task"   : {
-                        "description"         : "任务 ID、状态和错误信息。",
-                        "type"                : "object",
-                        "additionalProperties": false,
-                        "required"            : ["task_id", "status", "error"],
-                        "properties"          : {
-                            "task_id": {"description": "公开任务 ID，用于查询任务或下载结果。", "type": "string", "minLength": 1},
-                            "status" : {
-                                "description": "任务状态。此处可取 `success`。",
-                                "type"       : "string",
-                                "enum"       : ["success"]
-                            },
-                            "error"  : {"description": "此状态无错误详情，值为 null。", "type": "null"}
-                        }
-                    }
-                }
-            },
-            "ImageFailure"     : {
-                "description"         : "失败响应的字段结构。必填字段为 `created`、`data`、`task`。",
-                "title"               : "失败",
-                "type"                : "object",
-                "required"            : ["created", "data", "task"],
-                "additionalProperties": false,
-                "properties"          : {
-                    "created": {
-                        "description": "创建时间的 Unix 秒级时间戳，允许为 null 时表示时间未知。",
-                        "type"       : ["integer", "null"],
-                        "minimum"    : 0
-                    },
-                    "data"   : {"description": "图片结果数据。", "type": "array", "maxItems": 0},
-                    "task"   : {
-                        "description"         : "任务 ID、状态和错误信息。",
-                        "type"                : "object",
-                        "additionalProperties": false,
-                        "required"            : ["task_id", "status", "error"],
-                        "properties"          : {
-                            "task_id": {"description": "公开任务 ID，用于查询任务或下载结果。", "type": "string", "minLength": 1},
-                            "status" : {
-                                "description": "任务状态。此处可取 `failure`。",
-                                "type"       : "string",
-                                "enum"       : ["failure"]
-                            },
-                            "error"  : {
-                                "description": "任务的错误详情。",
-                                "type"       : "object",
-                                "required"   : ["message"],
-                                "properties" : {
-                                    "message": {"description": "用于定位或处理错误的可读消息。", "type": "string", "minLength": 1}
-                                }
-                            }
-                        }
-                    }
-                }
-            },
-            "ImageTask"        : {
-                "description": "异步图片查询结果，按处理状态返回结果或失败原因。",
-                "oneOf"      : [
-                    {"description": "引用 ImagePending 的完整字段约束。", "$ref": "#/components/schemas/ImagePending"},
-                    {"description": "引用 ImageSuccess 的完整字段约束。", "$ref": "#/components/schemas/ImageSuccess"},
-                    {"description": "引用 ImageFailure 的完整字段约束。", "$ref": "#/components/schemas/ImageFailure"}
-                ]
-            }
-        }
+  "openapi": "3.1.0",
+  "info": {
+    "title": "AI Seedream 5.5",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://tokener.jeekmind.com"
     }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "paths": {
+    "/v1/images/generations/async": {
+      "post": {
+        "operationId": "submitAiSeedream55",
+        "summary": "提交 Seedream 5.5 图片生成或编辑任务",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerationRequest"
+              },
+              "examples": {
+                "generate": {
+                  "value": {
+                    "model": "ai-doubao-seedream-5-5-261028",
+                    "prompt": "桌上的白色陶瓷花瓶，柔和自然光",
+                    "size": "2K",
+                    "response_format": "url"
+                  },
+                  "summary": "文生图"
+                },
+                "edit": {
+                  "value": {
+                    "model": "ai-doubao-seedream-5-5-261028",
+                    "prompt": "保留花瓶的外观，将背景改成浅灰色",
+                    "size": "2K",
+                    "images": [
+                      {
+                        "image_url": "https://example.com/vase.png"
+                      }
+                    ]
+                  },
+                  "summary": "参考图编辑"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "任务已受理",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImagePending"
+                },
+                "example": {
+                  "created": 1797301121,
+                  "data": [],
+                  "task": {
+                    "task_id": "task_example",
+                    "status": "submitted",
+                    "error": null
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "输入参数无效"
+          }
+        },
+        "description": "使用统一接口提交单张图片任务。文生图省略 images，参考图编辑传入 1–10 个 image_url 对象。两种请求均使用同一查询接口。"
+      }
+    },
+    "/v1/images/tasks/{task_id}": {
+      "get": {
+        "operationId": "retrieveAiImageTask",
+        "summary": "查询图片生成任务",
+        "parameters": [
+          {
+            "name": "task_id",
+            "in": "path",
+            "required": true,
+            "description": "提交响应的 task.task_id",
+            "schema": {
+              "description": "图片提交响应的 task.task_id，用于查询同一任务。",
+              "type": "string",
+              "minLength": 1
+            },
+            "example": "task_example"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "图片任务状态和结果",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImageTask"
+                },
+                "example": {
+                  "created": 1797301121,
+                  "data": [
+                    {
+                      "url": "https://example.com/generated.png"
+                    }
+                  ],
+                  "task": {
+                    "task_id": "task_example",
+                    "status": "success",
+                    "error": null
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "未找到任务"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "技元 API 密钥"
+      }
+    },
+    "schemas": {
+      "GenerationRequest": {
+        "description": "客户端提交的生成请求，包含该模型适用的参数限制。必填字段为 `model`、`prompt`、`size`。",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "prompt",
+          "size"
+        ],
+        "properties": {
+          "model": {
+            "description": "此请求使用模型 ID `ai-doubao-seedream-5-5-261028`。",
+            "const": "ai-doubao-seedream-5-5-261028"
+          },
+          "prompt": {
+            "description": "用于描述生成内容的非空文本。",
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "size": {
+            "description": "图片输出尺寸档位，可选 1.5K、2K 或 3K。",
+            "enum": [
+              "1.5K",
+              "2K",
+              "3K"
+            ]
+          },
+          "n": {
+            "description": "单次生成的图片数量，固定为 1。",
+            "const": 1
+          },
+          "watermark": {
+            "description": "是否添加水印，适用范围由当前线路的能力约束。",
+            "type": "boolean"
+          },
+          "response_format": {
+            "description": "图片结果格式，可选 url 或 b64_json。",
+            "enum": [
+              "url",
+              "b64_json"
+            ]
+          },
+          "images": {
+            "description": "参考图编辑时必填。按输入顺序使用 1–10 张参考图，文生图时省略此字段。",
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 10,
+            "items": {
+              "description": "一张参考图的 URL 引用。",
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "image_url"
+              ],
+              "properties": {
+                "image_url": {
+                  "description": "参考图的 HTTP(S) 地址。",
+                  "type": "string",
+                  "format": "uri",
+                  "pattern": "^https?://[^\\s/?#]+"
+                }
+              }
+            }
+          }
+        }
+      },
+      "ImagePending": {
+        "description": "处理中响应的字段结构。必填字段为 `created`、`data`、`task`。",
+        "title": "处理中",
+        "type": "object",
+        "required": [
+          "created",
+          "data",
+          "task"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "created": {
+            "description": "创建时间的 Unix 秒级时间戳，允许为 null 时表示时间未知。",
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "data": {
+            "description": "图片结果数据。",
+            "type": "array",
+            "maxItems": 0
+          },
+          "task": {
+            "description": "任务 ID、状态和错误信息。",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "task_id",
+              "status",
+              "error"
+            ],
+            "properties": {
+              "task_id": {
+                "description": "公开任务 ID，用于查询任务或下载结果。",
+                "type": "string",
+                "minLength": 1
+              },
+              "status": {
+                "description": "任务状态。此处可取 `not_start`、`submitted`、`queued`、`in_progress`、`unknown`。",
+                "type": "string",
+                "enum": [
+                  "not_start",
+                  "submitted",
+                  "queued",
+                  "in_progress",
+                  "unknown"
+                ]
+              },
+              "error": {
+                "description": "此状态无错误详情，值为 null。",
+                "type": "null"
+              }
+            }
+          }
+        }
+      },
+      "ImageSuccess": {
+        "description": "成功响应的字段结构。必填字段为 `created`、`data`、`task`。",
+        "title": "成功",
+        "type": "object",
+        "required": [
+          "created",
+          "data",
+          "task"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "created": {
+            "description": "创建时间的 Unix 秒级时间戳，允许为 null 时表示时间未知。",
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "data": {
+            "description": "图片结果数据。",
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "description": "一张输出图片的结果，至少提供 URL 或 Base64 内容。",
+              "type": "object",
+              "properties": {
+                "url": {
+                  "description": "生成图片的下载地址。",
+                  "type": "string",
+                  "format": "uri"
+                },
+                "b64_json": {
+                  "description": "图片的 Base64 编码内容。",
+                  "type": "string",
+                  "minLength": 1
+                },
+                "revised_prompt": {
+                  "description": "上游返回的改写后提示词。",
+                  "type": "string"
+                }
+              },
+              "anyOf": [
+                {
+                  "description": "满足此分支时必须提供 `url`。",
+                  "required": [
+                    "url"
+                  ]
+                },
+                {
+                  "description": "满足此分支时必须提供 `b64_json`。",
+                  "required": [
+                    "b64_json"
+                  ]
+                }
+              ]
+            }
+          },
+          "task": {
+            "description": "任务 ID、状态和错误信息。",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "task_id",
+              "status",
+              "error"
+            ],
+            "properties": {
+              "task_id": {
+                "description": "公开任务 ID，用于查询任务或下载结果。",
+                "type": "string",
+                "minLength": 1
+              },
+              "status": {
+                "description": "任务状态。此处可取 `success`。",
+                "type": "string",
+                "enum": [
+                  "success"
+                ]
+              },
+              "error": {
+                "description": "此状态无错误详情，值为 null。",
+                "type": "null"
+              }
+            }
+          }
+        }
+      },
+      "ImageFailure": {
+        "description": "失败响应的字段结构。必填字段为 `created`、`data`、`task`。",
+        "title": "失败",
+        "type": "object",
+        "required": [
+          "created",
+          "data",
+          "task"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "created": {
+            "description": "创建时间的 Unix 秒级时间戳，允许为 null 时表示时间未知。",
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "data": {
+            "description": "图片结果数据。",
+            "type": "array",
+            "maxItems": 0
+          },
+          "task": {
+            "description": "任务 ID、状态和错误信息。",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "task_id",
+              "status",
+              "error"
+            ],
+            "properties": {
+              "task_id": {
+                "description": "公开任务 ID，用于查询任务或下载结果。",
+                "type": "string",
+                "minLength": 1
+              },
+              "status": {
+                "description": "任务状态。此处可取 `failure`。",
+                "type": "string",
+                "enum": [
+                  "failure"
+                ]
+              },
+              "error": {
+                "description": "任务的错误详情。",
+                "type": "object",
+                "required": [
+                  "message"
+                ],
+                "properties": {
+                  "message": {
+                    "description": "用于定位或处理错误的可读消息。",
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "ImageTask": {
+        "description": "异步图片查询结果，按处理状态返回结果或失败原因。",
+        "oneOf": [
+          {
+            "description": "引用 ImagePending 的完整字段约束。",
+            "$ref": "#/components/schemas/ImagePending"
+          },
+          {
+            "description": "引用 ImageSuccess 的完整字段约束。",
+            "$ref": "#/components/schemas/ImageSuccess"
+          },
+          {
+            "description": "引用 ImageFailure 的完整字段约束。",
+            "$ref": "#/components/schemas/ImageFailure"
+          }
+        ]
+      }
+    }
+  }
 }

@@ -22,7 +22,7 @@ curl 'https://tokener.jeekmind.com/v1/images/tasks/task_example' \
 | `queued` | 排队中 | 继续查询 |
 | `in_progress` | 生成中 | 继续查询 |
 | `unknown` | 暂时无法确定状态 | 使用同一任务 ID 继续查询 |
-| `success` | 已成功 | 读取 `data[].url` |
+| `success` | 已成功 | 读取 `data[].url` 或 `data[].b64_json` |
 | `failure` | 已失败 | 读取 `task.error.message`，停止轮询 |
 
 你可以间隔数秒查询一次，在任务成功或失败后停止轮询。HTTP `200` 表示查询成功，任务结果仍需检查 `task.status`。
@@ -43,7 +43,7 @@ curl 'https://tokener.jeekmind.com/v1/images/tasks/task_example' \
 }
 ```
 
-`created` 为任务创建时间，单位为 Unix 秒；未提供时为 `null`。Bana 成功时至少返回一张图片，每项包含 `url`。直接使用返回的图片地址下载，链接有效期由提供方管理，请及时保存。
+`created` 为任务创建时间，单位为 Unix 秒；未提供时为 `null`。若结果包含 `url`，请及时通过该地址下载图片。若结果包含 `b64_json`，请解码并保存图片。
 
 ## 失败响应
 

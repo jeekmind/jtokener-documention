@@ -6,14 +6,14 @@ openapi: "api-reference/image-async.openapi.json POST /v1/images/generations/asy
 
 使用 `POST /v1/images/generations/async` 提交图片生成任务。接口基础地址为 `https://tokener.jeekmind.com`。使用你的技元 API 密钥，并设置 `Content-Type: application/json`。
 
-请求字段沿用 OpenAI Images 的 JSON 格式。聚合接口要求提供 `model` 和 `prompt`，模型名需包含渠道前缀。当前 Bana 支持的模型、参数和组合限制见 [Bana GPT Image 2.6](/api-reference/bana/gpt-image-26)。
+请求字段沿用 OpenAI Images 的 JSON 格式。聚合接口要求提供 `model` 和 `prompt`，模型名需包含渠道前缀。模型参数和组合限制见 [Bana GPT Image 2.6](/api-reference/bana/gpt-image-26)及 [AI Seedream 5.5](/api-reference/ai/seedream55)。
 
 ## 生成与编辑
 
 | 操作 | 聚合地址 | 请求方式 |
 | --- | --- | --- |
 | 生成图片 | `POST /v1/images/generations/async` | 省略 `images` |
-| 编辑图片 | `POST /v1/images/generations/async` | 提供 `images`，详见[Bana 编辑示例](/api-reference/bana/gpt-image-26#编辑示例) |
+| 编辑图片 | `POST /v1/images/generations/async` | 提供 `images`，详见 [Bana 编辑示例](/api-reference/bana/gpt-image-26#编辑示例)和 [AI Seedream 5.5](/api-reference/ai/seedream55) |
 | 查询任务 | `GET /v1/images/tasks/{task_id}` | 使用提交响应中的 `task.task_id` |
 
 ## 请求示例

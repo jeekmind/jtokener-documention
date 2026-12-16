@@ -1,9 +1,6 @@
 ---
 title: "查询 AI 图片任务"
-description: "查询 AI Seedream 5.5 异步图片任务的状态和结果。"
-openapi: "api-reference/ai/seedream55.openapi.json GET /ai/v1/images/tasks/{task_id}"
+description: "通过统一图片接口查询 AI Seedream 5.5 的异步任务。"
 ---
 
-使用[提交图片任务](/api-reference/ai/seedream55)返回的 `task.task_id` 查询。查询使用提交任务时的同一技元 API 密钥。
-
-当 `task.status` 为 `success` 时，从 `data[0].url` 获取图片，或读取 `data[0].b64_json`。失败时查看 `task.error.message`。任务处理中可继续查询同一 ID。
+AI Seedream 5.5 使用[查询图片任务](/api-reference/images/tasks)的统一接口。调用示例和模型参数见 [AI Seedream 5.5](/api-reference/ai/seedream55)。

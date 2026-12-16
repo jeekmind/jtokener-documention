@@ -1,32 +1,62 @@
 ---
 title: "AI Seedream 5.5"
-description: "通过 AI Seedream 5.5 异步生成一张图片，支持参考图片。"
-openapi: "api-reference/ai/seedream55.openapi.json POST /ai/v1/images/generations/async"
+description: "通过统一异步图片接口调用 AI Seedream 5.5 生成或编辑一张图片。"
+openapi: "api-reference/ai/seedream55.openapi.json POST /v1/images/generations/async"
 ---
 
-使用技元 API 密钥向 `POST /ai/v1/images/generations/async` 提交 JSON。服务地址和鉴权见 [AI 渠道](/channels/ai)。
+使用模型 `ai-doubao-seedream-5-5-261028` 调用 AI Seedream 5.5。接口基础地址为 `https://tokener.jeekmind.com`，请求头使用 `Authorization: Bearer YOUR_API_KEY`。
 
-## 请求参数
+## 调用地址
 
-| 字段 | 说明 |
+| 操作 | 统一接口 |
 | --- | --- |
-| `model` | 必填，使用 `ai-doubao-seedream-5-5-261028` |
-| `prompt` | 必填，填写图片描述 |
-| `size` | 必填，可选 `1.5K`、`2K`、`3K` |
-| `images` | 可选，最多 10 张参考图。每项为上游可访问的 HTTP(S) URL，单张最多 50 MiB |
-| `n` | 可省略或填 `1`，每次生成一张 |
-| `watermark` | 可选，布尔值 |
-| `response_format` | 可选，`url` 或 `b64_json` |
+| 文生图和参考图编辑 | `POST /v1/images/generations/async` |
+| 查询任务 | `GET /v1/images/tasks/{task_id}` |
 
-```json
-{
-  "model": "ai-doubao-seedream-5-5-261028",
-  "prompt": "桌上的白色陶瓷花瓶，柔和自然光",
-  "size": "2K",
-  "response_format": "url"
-}
+文生图时省略 `images`。参考图编辑时在同一提交接口传入 `images`，每项包含一个 `image_url`。图片地址须为上游可访问的 HTTP(S) URL，每张最多 50 MiB。
+
+## 请求字段
+
+| 字段 | 类型 | 必填 | 取值与限制 |
+| --- | --- | --- | --- |
+| `model` | string | 是 | `ai-doubao-seedream-5-5-261028` |
+| `prompt` | string | 是 | 非空白的图片描述 |
+| `size` | string | 是 | `1.5K`、`2K` 或 `3K` |
+| `images` | object[] | 参考图编辑时必填 | 1–10 张参考图，按输入顺序使用 |
+| `n` | integer | 否 | 固定为 `1`，每次生成一张 |
+| `watermark` | boolean | 否 | 是否添加水印 |
+| `response_format` | string | 否 | `url` 或 `b64_json` |
+
+## 生成示例
+
+```bash
+curl 'https://tokener.jeekmind.com/v1/images/generations/async' \
+  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "model": "ai-doubao-seedream-5-5-261028",
+    "prompt": "桌上的白色陶瓷花瓶，柔和自然光",
+    "size": "2K",
+    "response_format": "url"
+  }'
+```
+
+## 参考图编辑示例
+
+```bash
+curl 'https://tokener.jeekmind.com/v1/images/generations/async' \
+  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "model": "ai-doubao-seedream-5-5-261028",
+    "prompt": "保留花瓶的外观，将背景改成浅灰色",
+    "size": "2K",
+    "images": [{"image_url": "https://example.com/vase.png"}]
+  }'
 ```
 
 ## 查询结果
 
-提交成功返回 HTTP `202`。使用响应里的 `task.task_id` 调用[查询图片任务](/api-reference/ai/image-task)。当 `task.status` 为 `success` 时，从 `data[0].url` 获取图片，或从 `data[0].b64_json` 读取 Base64 内容。任务失败时查看 `task.error.message`。
+提交成功返回 HTTP `202`。使用响应中的 `task.task_id` 和同一 API 密钥[查询图片任务](/api-reference/images/tasks)。
+
+当 `task.status` 为 `success` 时，从 `data[0].url` 获取图片，或读取 `data[0].b64_json` 并解码。任务失败时查看 `task.error.message`。
