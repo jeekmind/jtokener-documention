@@ -31,8 +31,9 @@
                   "value": {
                     "model": "ai-doubao-seedream-5-5-261028",
                     "prompt": "桌上的白色陶瓷花瓶，柔和自然光",
-                    "size": "2K",
-                    "response_format": "url"
+                    "size": "2048x2048",
+                    "response_format": "url",
+                    "n": 1
                   },
                   "summary": "文生图"
                 },
@@ -40,12 +41,13 @@
                   "value": {
                     "model": "ai-doubao-seedream-5-5-261028",
                     "prompt": "保留花瓶的外观，将背景改成浅灰色",
-                    "size": "2K",
+                    "size": "2048x2048",
                     "images": [
                       {
                         "image_url": "https://example.com/vase.png"
                       }
-                    ]
+                    ],
+                    "n": 1
                   },
                   "summary": "参考图编辑"
                 }
@@ -159,16 +161,16 @@
             "pattern": "\\S"
           },
           "size": {
-            "description": "图片输出尺寸档位，可选 1.5K、2K 或 3K。",
-            "enum": [
-              "1.5K",
-              "2K",
-              "3K"
-            ]
+            "description": "图片宽高，格式为宽x高，例如 2048x2048。宽高为不带前导零的正整数，总像素为 921,600–8,294,400，宽高比为 1/16–16。",
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,4}x[1-9][0-9]{0,4}$",
+            "example": "2048x2048"
           },
           "n": {
-            "description": "单次生成的图片数量，固定为 1。",
-            "const": 1
+            "type": "integer",
+            "const": 1,
+            "default": 1,
+            "description": "每次只请求 1 张输出图片。省略时为 1，显式传入时只接受整数 1。"
           },
           "watermark": {
             "description": "是否添加水印，适用范围由当前线路的能力约束。",

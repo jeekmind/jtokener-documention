@@ -13,7 +13,7 @@ openapi: "api-reference/ai/seedream55.openapi.json POST /v1/images/generations/a
 | 文生图和参考图编辑 | `POST /v1/images/generations/async` |
 | 查询任务 | `GET /v1/images/tasks/{task_id}` |
 
-文生图时省略 `images`。参考图编辑时在同一提交接口传入 `images`，每项包含一个 `image_url`。图片地址须为上游可访问的 HTTP(S) URL，每张最多 50 MiB。
+文生图和参考图编辑每次都只请求 1 张输出图片。文生图时省略 `images`。参考图编辑时在同一提交接口传入 `images`，每项包含一个 `image_url`。图片地址须为上游可访问的 HTTP(S) URL，每张最多 50 MiB。
 
 ## 请求字段
 
@@ -21,9 +21,9 @@ openapi: "api-reference/ai/seedream55.openapi.json POST /v1/images/generations/a
 | --- | --- | --- | --- |
 | `model` | string | 是 | `ai-doubao-seedream-5-5-261028` |
 | `prompt` | string | 是 | 非空白的图片描述 |
-| `size` | string | 是 | `1.5K`、`2K` 或 `3K` |
+| `size` | string | 是 | 像素宽高，例如 `2048x2048`。总像素为 921,600–8,294,400，宽高比为 1/16–16 |
 | `images` | object[] | 参考图编辑时必填 | 1–10 张参考图，按输入顺序使用 |
-| `n` | integer | 否 | 固定为 `1`，每次生成一张 |
+| `n` | integer | 否 | 每次只生成 1 张。省略时为 `1`，显式传入时只接受整数 `1` |
 | `watermark` | boolean | 否 | 是否添加水印 |
 | `response_format` | string | 否 | `url` 或 `b64_json` |
 
@@ -36,7 +36,8 @@ curl 'https://tokener.jeekmind.com/v1/images/generations/async' \
   -d '{
     "model": "ai-doubao-seedream-5-5-261028",
     "prompt": "桌上的白色陶瓷花瓶，柔和自然光",
-    "size": "2K",
+    "size": "2048x2048",
+    "n": 1,
     "response_format": "url"
   }'
 ```
@@ -50,10 +51,23 @@ curl 'https://tokener.jeekmind.com/v1/images/generations/async' \
   -d '{
     "model": "ai-doubao-seedream-5-5-261028",
     "prompt": "保留花瓶的外观，将背景改成浅灰色",
-    "size": "2K",
+    "size": "2048x2048",
+    "n": 1,
     "images": [{"image_url": "https://example.com/vase.png"}]
   }'
 ```
+
+## 分辨率与计费
+
+每次请求生成一张图片。计费档位由 `size` 的宽乘高决定。
+
+| 总像素 | 计费档位 |
+| --- | --- |
+| 921,600–2,408,448 | `1.5K` |
+| 2,408,449–4,460,544 | `2K` |
+| 4,460,545–8,294,400 | `3K` |
+
+价格见[模型广场](https://tokener.jeekmind.com/pricing)。
 
 ## 查询结果
 
