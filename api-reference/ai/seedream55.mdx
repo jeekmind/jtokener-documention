@@ -1,0 +1,32 @@
+---
+title: "AI Seedream 5.5"
+description: "通过 AI Seedream 5.5 异步生成一张图片，支持参考图片。"
+openapi: "api-reference/ai/seedream55.openapi.json POST /ai/v1/images/generations/async"
+---
+
+使用技元 API 密钥向 `POST /ai/v1/images/generations/async` 提交 JSON。服务地址和鉴权见 [AI 渠道](/channels/ai)。
+
+## 请求参数
+
+| 字段 | 说明 |
+| --- | --- |
+| `model` | 必填，使用 `ai-doubao-seedream-5-5-261028` |
+| `prompt` | 必填，填写图片描述 |
+| `size` | 必填，可选 `1.5K`、`2K`、`3K` |
+| `images` | 可选，最多 10 张参考图。每项为上游可访问的 HTTP(S) URL，单张最多 50 MiB |
+| `n` | 可省略或填 `1`，每次生成一张 |
+| `watermark` | 可选，布尔值 |
+| `response_format` | 可选，`url` 或 `b64_json` |
+
+```json
+{
+  "model": "ai-doubao-seedream-5-5-261028",
+  "prompt": "桌上的白色陶瓷花瓶，柔和自然光",
+  "size": "2K",
+  "response_format": "url"
+}
+```
+
+## 查询结果
+
+提交成功返回 HTTP `202`。使用响应里的 `task.task_id` 调用[查询图片任务](/api-reference/ai/image-task)。当 `task.status` 为 `success` 时，从 `data[0].url` 获取图片，或从 `data[0].b64_json` 读取 Base64 内容。任务失败时查看 `task.error.message`。

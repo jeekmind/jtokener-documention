@@ -1,0 +1,27 @@
+---
+title: "AI Seedance 2.0 Fast"
+description: "通过 AI 渠道调用 Seedance 2.0 Fast 生成视频。"
+openapi: "api-reference/ai/seedance20-fast.openapi.json POST /v1/videos"
+---
+
+使用技元 API 密钥向 `POST /v1/videos` 提交 JSON。服务地址和鉴权见 [AI 渠道](/channels/ai)。
+
+## 请求参数
+
+`model` 使用 `ai-doubao-seedance-2-0-fast-260128`。支持 `480p`、`720p`，省略 `resolution` 时使用 `720p`。`seconds` 必填，支持 4–15 秒。`prompt` 最多 15,000 个字符。
+
+可在 `input_references` 中提供普通参考素材，最多 9 张图片、3 段视频、3 段音频，合计最多 15 项。每项使用 `image`、`video` 或 `audio` 作为 `type`，并传入 HTTP(S) `url`。使用 `options.watermark` 时传布尔值，是否可传取决于请求组合。
+
+```json
+{
+  "model": "ai-doubao-seedance-2-0-fast-260128",
+  "prompt": "晨雾从宁静的湖面缓缓散开，固定镜头",
+  "seconds": 4,
+  "resolution": "720p",
+  "aspect_ratio": "16:9"
+}
+```
+
+## 查询结果
+
+保存提交响应的 `id`，通过 `GET /v1/videos/{id}` 查询。当 `status` 为 `completed` 时从 `url_path` 下载视频。失败时查看 `error.message`。响应字段详见[查询视频任务](/api-reference/videos/retrieve)。

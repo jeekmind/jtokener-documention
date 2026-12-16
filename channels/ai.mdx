@@ -1,0 +1,28 @@
+---
+title: "AI 渠道"
+description: "查看 AI 渠道的 Seedance 视频和 Seedream 图片模型、调用路径及参数。"
+---
+
+使用技元 API 密钥调用 AI 渠道。接口基础地址为 `https://tokener.jeekmind.com`，请求头使用 `Authorization: Bearer YOUR_API_KEY`。
+
+| 模型文档 | `model` | 分辨率 |
+| --- | --- | --- |
+| [Seedance 2.0 Fast](/api-reference/ai/seedance20-fast) | `ai-doubao-seedance-2-0-fast-260128` | `480p`、`720p` |
+| [Seedance 2.0 Mini](/api-reference/ai/seedance20-mini) | `ai-doubao-seedance-2-0-mini-260615` | `480p`、`720p` |
+| [Seedance 2.0 VIP](/api-reference/ai/seedance20) | `ai-doubao-seedance-2-0-260128` | `480p`、`720p`、`1080p`、`4K` |
+| [Seedance 2.5](/api-reference/ai/seedance25) | `ai-doubao-seedance-2-5-260628` | `480p`、`720p`、`1080p`、`4K` |
+| [Seedream 5.5](/api-reference/ai/seedream55) | `ai-doubao-seedream-5-5-261028` | `1.5K`、`2K`、`3K` |
+
+## 视频
+
+1. 向 `POST /v1/videos` 提交 JSON，保存返回的 `id`。
+2. 使用 `GET /v1/videos/{id}` 查询同一任务。
+3. 当 `status` 为 `completed` 时，将 `url_path` 拼接到基础地址后下载视频。任务失败时查看 `error.message`。
+
+视频的 `resolution` 默认为 `720p`。比例可选 `16:9`、`9:16`、`1:1`、`4:3`、`3:4`、`21:9`。参考素材通过 `input_references` 提交，每项包含 `type` 和上游可访问的 HTTP(S) `url`。可选 `name`，角色使用 `reference`。目前的模型入口支持普通参考素材。
+
+## 图片
+
+向 `POST /ai/v1/images/generations/async` 提交单张图片生成任务，保存响应中的 `task.task_id`。通过 `GET /ai/v1/images/tasks/{task_id}` 查询，成功后从 `data[]` 获取图片。
+
+视频价格按计费秒数计算，档位、分辨率和是否带参考视频会影响单价。图片价格按请求计算，取决于尺寸档位。请在调用前查看[模型广场](https://tokener.jeekmind.com/pricing)的可用性和价格。

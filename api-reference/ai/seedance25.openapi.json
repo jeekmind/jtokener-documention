@@ -1,0 +1,933 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "AI Seedance 2.5",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://tokener.jeekmind.com"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "paths": {
+    "/v1/videos": {
+      "post": {
+        "operationId": "submitAiseedance25",
+        "summary": "提交视频生成任务",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerationRequest"
+              },
+              "example": {
+                "model": "ai-doubao-seedance-2-5-260628",
+                "prompt": "晨雾从宁静的湖面缓缓散开，固定镜头",
+                "seconds": 6,
+                "resolution": "720p",
+                "aspect_ratio": "16:9"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "视频任务对象；通过 status 区分生成中、成功和任务失败。任务失败仍使用此响应结构。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VideoTask"
+                },
+                "examples": {
+                  "generating": {
+                    "summary": "生成中",
+                    "value": {
+                      "id": "video_example",
+                      "object": "video",
+                      "model": "ai-doubao-seedance-2-5-260628",
+                      "status": "in_progress",
+                      "progress": 0,
+                      "created_at": 1793851200,
+                      "error": null
+                    }
+                  },
+                  "completed": {
+                    "summary": "成功",
+                    "value": {
+                      "id": "video_example",
+                      "object": "video",
+                      "model": "ai-doubao-seedance-2-5-260628",
+                      "status": "completed",
+                      "progress": 100,
+                      "created_at": 1793851200,
+                      "error": null,
+                      "completed_at": 1793851260,
+                      "url_path": "/v1/videos/video_example/content"
+                    }
+                  },
+                  "failed": {
+                    "summary": "错误",
+                    "value": {
+                      "id": "video_example",
+                      "object": "video",
+                      "model": "ai-doubao-seedance-2-5-260628",
+                      "status": "failed",
+                      "progress": 0,
+                      "created_at": 1793851200,
+                      "error": {
+                        "message": "视频生成失败，请检查输入素材后重试"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "输入错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VideoRequestError"
+                },
+                "examples": {
+                  "invalid_input": {
+                    "summary": "时长超出范围",
+                    "value": {
+                      "code": "plugin_request_invalid",
+                      "message": "输入错误，seconds 必须为 4–15 之间的整数",
+                      "data": null
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "技元 API 密钥"
+      }
+    },
+    "schemas": {
+      "GenerationRequest": {
+        "description": "客户端提交的生成请求，包含该模型适用的参数限制。必填字段为 `model`、`prompt`。",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "prompt"
+        ],
+        "properties": {
+          "model": {
+            "description": "此请求使用模型 ID `ai-doubao-seedance-2-5-260628`。",
+            "type": "string",
+            "const": "ai-doubao-seedance-2-5-260628",
+            "default": "ai-doubao-seedance-2-5-260628"
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "description": "非空且不能仅包含空白字符的视频描述"
+          },
+          "seconds": {
+            "description": "客户端请求的生成时长，单位为秒。此处限制为 4–30 秒。",
+            "type": "integer",
+            "minimum": 4, "maximum": 30
+          },
+          "resolution": {
+            "description": "输出视频的分辨率。省略时使用 `720p`。",
+            "type": "string",
+            "enum": [
+              "480p",
+              "720p",
+              "1080p",
+              "4K"
+            ],
+            "default": "720p"
+          },
+          "aspect_ratio": {
+            "description": "输出视频的画面比例。",
+            "$ref": "#/components/schemas/aspectRatio"
+          },
+          "input_references": {
+            "description": "参考图片、视频或音频列表，保留输入顺序。此处限制为 最多 50 项。",
+            "type": "array",
+            "items": {
+              "description": "一项普通参考素材。",
+              "$ref": "#/components/schemas/reference"
+            },
+            "maxItems": 50,
+            "allOf": [
+              {
+                "description": "图片素材最多 30 项。",
+                "contains": {
+                  "description": "用于统计图片类型的条目。",
+                  "type": "object",
+                  "required": [
+                    "type"
+                  ],
+                  "properties": {
+                    "type": {
+                      "description": "参考素材类型，可选 image、video 或 audio。",
+                      "const": "image"
+                    }
+                  }
+                },
+                "minContains": 0,
+                "maxContains": 30
+              },
+              {
+                "description": "视频素材最多 10 项。",
+                "contains": {
+                  "description": "用于统计视频类型的条目。",
+                  "type": "object",
+                  "required": [
+                    "type"
+                  ],
+                  "properties": {
+                    "type": {
+                      "description": "参考素材类型，可选 image、video 或 audio。",
+                      "const": "video"
+                    }
+                  }
+                },
+                "minContains": 0,
+                "maxContains": 10
+              },
+              {
+                "description": "音频素材最多 10 项。",
+                "contains": {
+                  "description": "用于统计音频类型的条目。",
+                  "type": "object",
+                  "required": [
+                    "type"
+                  ],
+                  "properties": {
+                    "type": {
+                      "description": "参考素材类型，可选 image、video 或 audio。",
+                      "const": "audio"
+                    }
+                  }
+                },
+                "minContains": 0,
+                "maxContains": 10
+              }
+            ]
+          },
+          "options": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "视频生成选项",
+            "properties": {
+              "watermark": {
+                "type": "boolean",
+                "description": "是否添加水印"
+              }
+            }
+          }
+        },
+        "allOf": [
+          {
+            "description": "当分辨率为 `1080p`、`4K`，且请求包含至少一段参考视频时，`seconds` 为 4–30 秒。`prompt` 最多 15,000 个字符。必须提供 `seconds`。",
+            "if": {
+              "description": "判断条件是分辨率为 `1080p`、`4K`，且请求包含至少一段参考视频。",
+              "type": "object",
+              "allOf": [
+                {
+                  "description": "适用于分辨率为 `1080p`、`4K`。此分支要求提供 `resolution`。",
+                  "properties": {
+                    "resolution": {
+                      "description": "输出视频的分辨率。",
+                      "enum": [
+                        "1080p",
+                        "4K"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "resolution"
+                  ]
+                },
+                {
+                  "description": "适用于请求包含至少一段参考视频。此分支要求提供 `input_references`。",
+                  "properties": {
+                    "input_references": {
+                      "description": "参考图片、视频或音频列表，保留输入顺序。",
+                      "type": "array",
+                      "contains": {
+                        "description": "用于统计视频类型的条目。",
+                        "type": "object",
+                        "required": [
+                          "type"
+                        ],
+                        "properties": {
+                          "type": {
+                            "description": "参考素材类型，可选 image、video 或 audio。",
+                            "const": "video"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "input_references"
+                  ]
+                }
+              ]
+            },
+            "then": {
+              "description": "条件满足时，`seconds` 为 4–30 秒。`prompt` 最多 15,000 个字符。必须提供 `seconds`。",
+              "type": "object",
+              "properties": {
+                "seconds": {
+                  "description": "客户端请求的生成时长，单位为秒。此处限制为 4–30 秒。",
+                  "type": "integer",
+                  "minimum": 4,
+                  "maximum": 30
+                },
+                "prompt": {
+                  "description": "用于描述生成内容的非空文本。此处限制为 最多 15,000 个字符。",
+                  "type": "string",
+                  "maxLength": 15000
+                }
+              },
+              "required": [
+                "seconds"
+              ]
+            }
+          },
+          {
+            "description": "当分辨率为 `1080p`、`480p`、`4K`、`720p`，省略时按默认 720p 计算，且请求未包含参考视频时，`seconds` 为 4–30 秒。`prompt` 最多 15,000 个字符。必须提供 `seconds`。",
+            "if": {
+              "description": "判断条件是分辨率为 `1080p`、`480p`、`4K`、`720p`，省略时按默认 720p 计算，且请求未包含参考视频。",
+              "type": "object",
+              "allOf": [
+                {
+                  "description": "适用于分辨率为 `1080p`、`480p`、`4K`、`720p`，省略时按默认 720p 计算。",
+                  "properties": {
+                    "resolution": {
+                      "description": "输出视频的分辨率。",
+                      "enum": [
+                        "1080p",
+                        "480p",
+                        "4K",
+                        "720p"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "description": "禁止请求包含至少一段参考视频。",
+                  "not": {
+                    "description": "此处禁止请求包含至少一段参考视频。",
+                    "properties": {
+                      "input_references": {
+                        "description": "参考图片、视频或音频列表，保留输入顺序。",
+                        "type": "array",
+                        "contains": {
+                          "description": "用于统计视频类型的条目。",
+                          "type": "object",
+                          "required": [
+                            "type"
+                          ],
+                          "properties": {
+                            "type": {
+                              "description": "参考素材类型，可选 image、video 或 audio。",
+                              "const": "video"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "required": [
+                      "input_references"
+                    ]
+                  }
+                }
+              ]
+            },
+            "then": {
+              "description": "条件满足时，`seconds` 为 4–30 秒。`prompt` 最多 15,000 个字符。必须提供 `seconds`。",
+              "type": "object",
+              "properties": {
+                "seconds": {
+                  "description": "客户端请求的生成时长，单位为秒。此处限制为 4–30 秒。",
+                  "type": "integer",
+                  "minimum": 4,
+                  "maximum": 30
+                },
+                "prompt": {
+                  "description": "用于描述生成内容的非空文本。此处限制为 最多 15,000 个字符。",
+                  "type": "string",
+                  "maxLength": 15000
+                }
+              },
+              "required": [
+                "seconds"
+              ]
+            }
+          },
+          {
+            "description": "当分辨率为 `480p`、`720p`，省略时按默认 720p 计算，且请求包含至少一段参考视频时，`seconds` 为 4–30 秒。`prompt` 最多 15,000 个字符。`options` 中不得提供 `watermark`。必须提供 `seconds`。",
+            "if": {
+              "description": "判断条件是分辨率为 `480p`、`720p`，省略时按默认 720p 计算，且请求包含至少一段参考视频。",
+              "type": "object",
+              "allOf": [
+                {
+                  "description": "适用于分辨率为 `480p`、`720p`，省略时按默认 720p 计算。",
+                  "properties": {
+                    "resolution": {
+                      "description": "输出视频的分辨率。",
+                      "enum": [
+                        "480p",
+                        "720p"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "description": "适用于请求包含至少一段参考视频。此分支要求提供 `input_references`。",
+                  "properties": {
+                    "input_references": {
+                      "description": "参考图片、视频或音频列表，保留输入顺序。",
+                      "type": "array",
+                      "contains": {
+                        "description": "用于统计视频类型的条目。",
+                        "type": "object",
+                        "required": [
+                          "type"
+                        ],
+                        "properties": {
+                          "type": {
+                            "description": "参考素材类型，可选 image、video 或 audio。",
+                            "const": "video"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "input_references"
+                  ]
+                }
+              ]
+            },
+            "then": {
+              "description": "条件满足时，`seconds` 为 4–30 秒。`prompt` 最多 15,000 个字符。`options` 中不得提供 `watermark`。必须提供 `seconds`。",
+              "type": "object",
+              "properties": {
+                "seconds": {
+                  "description": "客户端请求的生成时长，单位为秒。此处限制为 4–30 秒。",
+                  "type": "integer",
+                  "minimum": 4,
+                  "maximum": 30
+                },
+                "prompt": {
+                  "description": "用于描述生成内容的非空文本。此处限制为 最多 15,000 个字符。",
+                  "type": "string",
+                  "maxLength": 15000
+                },
+                "options": {
+                  "description": "模型专用生成选项。",
+                  "type": "object",
+                  "not": {
+                    "description": "此处禁止提供 `watermark`。",
+                    "required": [
+                      "watermark"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "seconds"
+              ]
+            }
+          }
+        ]
+      },
+      "aspectRatio": {
+        "type": "string",
+        "enum": [
+          "16:9",
+          "9:16",
+          "1:1",
+          "21:9",
+          "4:3",
+          "3:4"
+        ],
+        "description": "画面比例"
+      },
+      "mediaUrl": {
+        "type": "string",
+        "format": "uri",
+        "pattern": "^https?://",
+        "description": "生成期间持续可访问的 HTTP(S) URL"
+      },
+      "reference": {
+        "description": "一项带类型、用途和 URL 的普通参考素材。必填字段为 `type`、`url`。",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "url"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "image",
+              "video",
+              "audio"
+            ],
+            "description": "媒体类型"
+          },
+          "url": {
+            "description": "可访问的 HTTP(S) 地址。",
+            "$ref": "#/components/schemas/mediaUrl"
+          },
+          "role": {
+            "description": "素材用途，固定为 reference。",
+            "const": "reference",
+            "default": "reference"
+          },
+          "name": {
+            "description": "可选的素材名称，用于标识参考项。",
+            "type": "string"
+          }
+        }
+      },
+      "VideoTaskGenerating": {
+        "description": "生成中响应的字段结构。必填字段为 `id`、`object`、`model`、`status`、`progress`、`created_at`、`error`。",
+        "title": "生成中",
+        "type": "object",
+        "required": [
+          "id",
+          "object",
+          "model",
+          "status",
+          "progress",
+          "created_at",
+          "error"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "任务 ID，用于后续查询和下载"
+          },
+          "object": {
+            "description": "响应对象类型。",
+            "const": "video",
+            "type": "string"
+          },
+          "model": {
+            "type": "string",
+            "description": "客户端请求的模型名称"
+          },
+          "status": {
+            "description": "任务状态。此处可取 `queued`、`in_progress`。",
+            "type": "string",
+            "enum": [
+              "queued",
+              "in_progress"
+            ]
+          },
+          "progress": {
+            "type": "integer",
+            "description": "任务进度；完成时为 100"
+          },
+          "created_at": {
+            "type": "integer",
+            "description": "任务创建时间，Unix 秒级时间戳"
+          },
+          "error": {
+            "type": "null",
+            "description": "无错误时返回 null"
+          }
+        },
+        "not": {
+          "description": "此处禁止提供 `url_path`，或提供 `url`，或提供 `url_path_last_frame`，或提供 `url_last_frame`。",
+          "anyOf": [
+            {
+              "description": "满足此分支时必须提供 `url_path`。",
+              "required": [
+                "url_path"
+              ]
+            },
+            {
+              "description": "满足此分支时必须提供 `url`。",
+              "required": [
+                "url"
+              ]
+            },
+            {
+              "description": "满足此分支时必须提供 `url_path_last_frame`。",
+              "required": [
+                "url_path_last_frame"
+              ]
+            },
+            {
+              "description": "满足此分支时必须提供 `url_last_frame`。",
+              "required": [
+                "url_last_frame"
+              ]
+            }
+          ]
+        },
+        "additionalProperties": true,
+        "examples": [
+          {
+            "id": "video_example",
+            "object": "video",
+            "model": "ai-doubao-seedance-2-5-260628",
+            "status": "in_progress",
+            "progress": 0,
+            "created_at": 1793851200,
+            "error": null
+          }
+        ]
+      },
+      "VideoTaskCompleted": {
+        "description": "成功响应的字段结构。必填字段为 `id`、`object`、`model`、`status`、`progress`、`created_at`、`error`、`completed_at`、`url_path`。",
+        "title": "成功",
+        "type": "object",
+        "required": [
+          "id",
+          "object",
+          "model",
+          "status",
+          "progress",
+          "created_at",
+          "error",
+          "completed_at",
+          "url_path"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "任务 ID，用于后续查询和下载"
+          },
+          "object": {
+            "description": "响应对象类型。",
+            "const": "video",
+            "type": "string"
+          },
+          "model": {
+            "type": "string",
+            "description": "客户端请求的模型名称"
+          },
+          "status": {
+            "description": "任务状态。此处可取 `completed`。",
+            "type": "string",
+            "enum": [
+              "completed"
+            ]
+          },
+          "progress": {
+            "type": "integer",
+            "description": "任务进度；完成时为 100"
+          },
+          "created_at": {
+            "type": "integer",
+            "description": "任务创建时间，Unix 秒级时间戳"
+          },
+          "completed_at": {
+            "type": "integer",
+            "description": "完成时间，Unix 秒级时间戳"
+          },
+          "error": {
+            "type": "null",
+            "description": "成功时固定为 null"
+          },
+          "url_path": {
+            "type": "string",
+            "format": "uri-reference",
+            "pattern": "^/v1/videos/[^/]+/content$",
+            "description": "主视频下载相对路径。拼接 API 服务地址，并携带提交时的同一技元 API 密钥下载。"
+          }
+        },
+        "additionalProperties": true,
+        "examples": [
+          {
+            "id": "video_example",
+            "object": "video",
+            "model": "ai-doubao-seedance-2-5-260628",
+            "status": "completed",
+            "progress": 100,
+            "created_at": 1793851200,
+            "error": null,
+            "completed_at": 1793851260,
+            "url_path": "/v1/videos/video_example/content"
+          }
+        ]
+      },
+      "VideoTaskFailed": {
+        "description": "错误响应的字段结构。必填字段为 `id`、`object`、`model`、`status`、`progress`、`created_at`、`error`。",
+        "title": "错误",
+        "type": "object",
+        "required": [
+          "id",
+          "object",
+          "model",
+          "status",
+          "progress",
+          "created_at",
+          "error"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "任务 ID，用于后续查询和下载"
+          },
+          "object": {
+            "description": "响应对象类型。",
+            "const": "video",
+            "type": "string"
+          },
+          "model": {
+            "type": "string",
+            "description": "客户端请求的模型名称"
+          },
+          "status": {
+            "description": "任务状态。此处可取 `failed`。",
+            "type": "string",
+            "enum": [
+              "failed"
+            ]
+          },
+          "progress": {
+            "type": "integer",
+            "description": "任务进度；完成时为 100"
+          },
+          "created_at": {
+            "type": "integer",
+            "description": "任务创建时间，Unix 秒级时间戳"
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "有失败原因时返回包含 message 的对象，否则为 null",
+            "required": [
+              "message"
+            ],
+            "properties": {
+              "message": {
+                "type": "string",
+                "description": "任务失败原因"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "not": {
+          "description": "此处禁止提供 `url_path`，或提供 `url`，或提供 `url_path_last_frame`，或提供 `url_last_frame`。",
+          "anyOf": [
+            {
+              "description": "满足此分支时必须提供 `url_path`。",
+              "required": [
+                "url_path"
+              ]
+            },
+            {
+              "description": "满足此分支时必须提供 `url`。",
+              "required": [
+                "url"
+              ]
+            },
+            {
+              "description": "满足此分支时必须提供 `url_path_last_frame`。",
+              "required": [
+                "url_path_last_frame"
+              ]
+            },
+            {
+              "description": "满足此分支时必须提供 `url_last_frame`。",
+              "required": [
+                "url_last_frame"
+              ]
+            }
+          ]
+        },
+        "additionalProperties": true,
+        "examples": [
+          {
+            "id": "video_example",
+            "object": "video",
+            "model": "ai-doubao-seedance-2-5-260628",
+            "status": "failed",
+            "progress": 0,
+            "created_at": 1793851200,
+            "error": {
+              "message": "视频生成失败，请检查输入素材后重试"
+            }
+          }
+        ]
+      },
+      "VideoTaskUnknown": {
+        "description": "状态未知响应的字段结构。必填字段为 `id`、`object`、`model`、`status`、`progress`、`created_at`、`error`。",
+        "title": "状态未知",
+        "type": "object",
+        "required": [
+          "id",
+          "object",
+          "model",
+          "status",
+          "progress",
+          "created_at",
+          "error"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "任务 ID，用于后续查询和下载"
+          },
+          "object": {
+            "description": "响应对象类型。",
+            "const": "video",
+            "type": "string"
+          },
+          "model": {
+            "type": "string",
+            "description": "客户端请求的模型名称"
+          },
+          "status": {
+            "description": "任务状态。此处可取 `unknown`。",
+            "type": "string",
+            "enum": [
+              "unknown"
+            ]
+          },
+          "progress": {
+            "type": "integer",
+            "description": "任务进度；完成时为 100"
+          },
+          "created_at": {
+            "type": "integer",
+            "description": "任务创建时间，Unix 秒级时间戳"
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "有失败原因时返回包含 message 的对象，否则为 null",
+            "required": [
+              "message"
+            ],
+            "properties": {
+              "message": {
+                "type": "string",
+                "description": "任务失败原因"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "not": {
+          "description": "此处禁止提供 `url_path`，或提供 `url`，或提供 `url_path_last_frame`，或提供 `url_last_frame`。",
+          "anyOf": [
+            {
+              "description": "满足此分支时必须提供 `url_path`。",
+              "required": [
+                "url_path"
+              ]
+            },
+            {
+              "description": "满足此分支时必须提供 `url`。",
+              "required": [
+                "url"
+              ]
+            },
+            {
+              "description": "满足此分支时必须提供 `url_path_last_frame`。",
+              "required": [
+                "url_path_last_frame"
+              ]
+            },
+            {
+              "description": "满足此分支时必须提供 `url_last_frame`。",
+              "required": [
+                "url_last_frame"
+              ]
+            }
+          ]
+        },
+        "additionalProperties": true,
+        "examples": [
+          {
+            "id": "video_example",
+            "object": "video",
+            "model": "ai-doubao-seedance-2-5-260628",
+            "status": "unknown",
+            "progress": 0,
+            "created_at": 1793851200,
+            "error": {
+              "message": "暂时无法确定任务状态，请稍后查询"
+            }
+          }
+        ]
+      },
+      "VideoTask": {
+        "description": "视频任务对象，按状态选择对应响应结构。",
+        "title": "视频任务响应",
+        "oneOf": [
+          {
+            "description": "引用 VideoTaskGenerating 的完整字段约束。",
+            "$ref": "#/components/schemas/VideoTaskGenerating"
+          },
+          {
+            "description": "引用 VideoTaskCompleted 的完整字段约束。",
+            "$ref": "#/components/schemas/VideoTaskCompleted"
+          },
+          {
+            "description": "引用 VideoTaskFailed 的完整字段约束。",
+            "$ref": "#/components/schemas/VideoTaskFailed"
+          },
+          {
+            "description": "引用 VideoTaskUnknown 的完整字段约束。",
+            "$ref": "#/components/schemas/VideoTaskUnknown"
+          }
+        ]
+      },
+      "VideoRequestError": {
+        "description": "请求参数校验失败时返回的错误结构。必填字段为 `code`、`message`、`data`。",
+        "title": "输入错误",
+        "type": "object",
+        "required": [
+          "code",
+          "message",
+          "data"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "错误标识，例如 plugin_request_invalid"
+          },
+          "message": {
+            "type": "string",
+            "description": "具体错误原因；根据提示检查参数和素材后重试。"
+          },
+          "data": {
+            "type": "null",
+            "description": "无任务数据"
+          }
+        }
+      }
+    }
+  }
+}
