@@ -11,6 +11,9 @@ description: "查看 DR 渠道的 Seedance 视频模型和 Seedream 5.5 图片�
 | --- | --- | --- |
 | [DR Seedance 2.0](/api-reference/dr/seedance20) | `dr-doubao-seedance-2-0-260128-3` | `POST /v1/videos` |
 | [DR Seedance 2.5](/api-reference/dr/seedance25) | `dr-doubao-seedance-2-5-260628-3` | `POST /v1/videos` |
+| [DR Seedance 2.0 Fast](/api-reference/dr/seedance20-fast) | `dr-seedance-2.0-fast` | `POST /v1/videos` |
+| [DR Seedance 2.0 Mini](/api-reference/dr/seedance20-mini) | `dr-seedance-2.0-mini` | `POST /v1/videos` |
+| [DR Seedance 2.5 Flash](/api-reference/dr/seedance25-flash) | `dr-seedance-2.5-flash` | `POST /v1/videos` |
 | [DR Seedream 5.5 生成图片](/api-reference/dr/seedream55) | `dr-seedream-5-5` | `POST /v1/images/generations` |
 | [DR Seedream 5.5 编辑图片](/api-reference/dr/seedream55-edits) | `dr-seedream-5-5` | `POST /v1/images/edits` |
 
@@ -18,14 +21,17 @@ description: "查看 DR 渠道的 Seedance 视频模型和 Seedream 5.5 图片�
 
 ## 视频生成
 
-两个 Seedance 模型均支持文本、图片、视频、音频参考和首尾帧。`prompt` 和 `input_references` 至少提供一项。默认时长为 5 秒，分辨率为 `480p`，水印关闭；比例、音频和尾帧开关省略时不指定。
+Seedance 支持文本、图片、视频、音频参考和首尾帧。`prompt` 和 `input_references` 至少提供一项。水印默认关闭，音频和尾帧开关可选。
 
-| 模型 | 时长 | 图片 / 视频 / 音频上限 | 额外选项 |
+| 模型 | 时长（秒） | 分辨率 | 参考图片 / 视频 / 音频上限 |
 | --- | --- | --- | --- |
-| Seedance 2.0 | 4–15 秒或 `-1` | 9 / 3 / 3 | 不接受纯音频参考 |
-| Seedance 2.5 | 4–30 秒或 `-1` | 30 / 10 / 10 | 任务模式 `auto/reference/edit/extend`，输出 `mp4/mov` |
+| Seedance 2.0 | 4–15 或 `-1`，默认 5 | `480p`（默认）、`720p`、`1080p`、`4K` | 9 / 3 / 3 |
+| Seedance 2.0 Fast | 4–15 或 `-1`，默认 5 | `480p`、`720p`（默认） | 9 / 3 / 3 |
+| Seedance 2.0 Mini | 4–15 或 `-1`，默认 5 | `480p`、`720p`（默认） | 9 / 3 / 3 |
+| Seedance 2.5 | 4–30 或 `-1`，默认 5 | `480p`（默认）、`720p`、`1080p`、`4K` | 30 / 10 / 10 |
+| Seedance 2.5 Flash | 4–30 或 `-1`，默认 `-1` | `480p`、`720p`（默认） | 10 / 5 / 5 |
 
-`-1` 表示智能选择时长。两模型均支持 `4K` 分辨率、`media_adaptive` 比例。素材组合、首尾帧、编辑和延长限制见对应模型文档。
+`-1` 表示由模型选择时长。Seedance 2.0、Fast 和 Mini 使用音频参考时，需同时提供图片或视频。Seedance 2.5 和 Flash 支持通过 `options.task_type` 选择任务模式，并通过 `options.video_output_format` 选择 MP4 或 MOV。素材组合、比例、编辑和延长的具体要求见对应模型文档。
 
 1. 使用 `POST /v1/videos` 提交任务，保存响应中的 `id`。
 2. 使用同一密钥请求 `GET /v1/videos/{id}` [查询任务](/api-reference/videos/retrieve)。
