@@ -216,7 +216,7 @@
                         "default"    : 5,
                         "description": "4–15 整数秒或 -1（智能时长），默认 5。"
                     },
-                    "resolution"      : { "enum": ["480p", "720p", "1080p", "4K"], "default": "480p" },
+                    "resolution"      : { "enum": ["480p", "720p", "1080p", "4K"], "default": "720p" },
                     "aspect_ratio"    : {
                         "enum"       : ["16:9", "9:16", "1:1", "21:9", "4:3", "3:4", "media_adaptive"],
                         "description": "画面比例，省略时不指定。"
@@ -504,7 +504,7 @@
                                         "model"       : "dr-doubao-seedance-2-0-260128-3",
                                         "prompt"      : "清晨湖面，一只纸船缓缓漂行，镜头平稳推进",
                                         "seconds"     : 5,
-                                        "resolution"  : "480p",
+                                        "resolution"  : "720p",
                                         "aspect_ratio": "16:9",
                                         "options"     : {"watermark": false, "generate_audio": false}
                                     }
@@ -515,7 +515,7 @@
                                         "model"           : "dr-doubao-seedance-2-0-260128-3",
                                         "prompt"          : "清晨湖面，一只纸船缓缓漂行，镜头平稳推进",
                                         "seconds"         : 5,
-                                        "resolution"      : "480p",
+                                        "resolution"      : "720p",
                                         "aspect_ratio"    : "16:9",
                                         "options"         : {"watermark": false, "generate_audio": false},
                                         "input_references": [
