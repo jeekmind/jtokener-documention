@@ -24,6 +24,6 @@ openapi: "api-reference/dr/seedream55.openapi.json POST /v1/images/edits"
 
 ## 返回结果
 
-同步返回 HTTP `200`，图片地址位于 `data[].url`，无需查询任务。响应字段和示例见[生成图片](/api-reference/dr/seedream55#返回结果)。请及时下载并保存图片。
+同步返回 HTTP `200`，图片地址位于 `data[].url`。`task.task_id` 为本次编辑的公开任务 ID，无需轮询任务。响应字段和示例见[生成图片](/api-reference/dr/seedream55#返回结果)。请及时下载并保存图片。
 
 全部模型见 [DR 渠道](/channels/dr)。价格请查看[模型广场](https://tokener.jeekmind.com/pricing)，HTTP 错误见[错误处理](/api-reference/errors)。

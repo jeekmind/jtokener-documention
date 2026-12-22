@@ -65,6 +65,7 @@ curl 'https://tokener.jeekmind.com/v1/images/generations' \
 | `created` | integer | 图片创建时间，Unix 秒级时间戳 |
 | `data` | object[] | 生成的图片列表 |
 | `data[].b64_json` | string | Base64 编码的图片内容 |
+| `task.task_id` | string | 部分模型（如 DR Seedream 5.5）返回的公开图片任务 ID |
 
 ```json
 {

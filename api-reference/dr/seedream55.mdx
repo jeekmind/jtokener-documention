@@ -20,12 +20,13 @@ openapi: "api-reference/dr/seedream55.openapi.json POST /v1/images/generations"
 
 ## 返回结果
 
-这是同步接口。成功时返回 HTTP `200`，从 `data[].url` 获取图片地址，或按所选响应格式读取 `data[].b64_json`，无需查询任务 ID。
+这是同步接口。成功时返回 HTTP `200`，从 `data[].url` 获取图片地址，或按所选响应格式读取 `data[].b64_json`。`task.task_id` 为本次生成的公开任务 ID，无需轮询任务。
 
 ```json
 {
   "created": 1797301121,
-  "data": [{"url": "https://example.com/result.png"}]
+  "data": [{"url": "https://example.com/result.png"}],
+  "task": {"task_id": "task_example"}
 }
 ```
 

@@ -177,6 +177,14 @@
                         "description": "The list of generated images.",
                         "items"      : {"$ref": "#/components/schemas/Image"}
                     },
+                    "task"             : {
+                        "type"       : "object",
+                        "description": "部分模型（如 DR Seedream 5.5）返回的同步图片任务信息。",
+                        "required"   : ["task_id"],
+                        "properties" : {
+                            "task_id": {"type": "string", "minLength": 1, "description": "本次图片生成或编辑的公开任务 ID。"}
+                        }
+                    },
                     "background"       : {
                         "type": "string",
                         "description": "The background parameter used for the image generation. Either `transparent` or `opaque`.",

@@ -12,7 +12,7 @@
         "schemas"        : {
             "ImageResponse"         : {
                 "type"      : "object",
-                "required"  : ["created", "data"],
+                "required"  : ["created", "data", "task"],
                 "properties": {
                     "created": {"type": "integer", "description": "图片创建时间，Unix 秒级时间戳。"},
                     "data"   : {
@@ -27,6 +27,14 @@
                                 { "required": ["url"     ] },
                                 { "required": ["b64_json"] }
                             ]
+                        }
+                    },
+                    "task"   : {
+                        "type"       : "object",
+                        "description": "本次生成或编辑任务的信息。图片结果已同步返回。",
+                        "required"   : ["task_id"],
+                        "properties" : {
+                            "task_id": {"type": "string", "minLength": 1, "description": "本次图片生成或编辑的公开任务 ID。"}
                         }
                     }
                 }
@@ -152,7 +160,8 @@
                                 "schema" : {"$ref": "#/components/schemas/ImageResponse"},
                                 "example": {
                                     "created": 1797301121,
-                                    "data"   : [ {"url": "https://example.com/result.png"} ]
+                                    "data"   : [ {"url": "https://example.com/result.png"} ],
+                                    "task"   : {"task_id": "task_example"}
                                 }
                             }
                         }
@@ -189,7 +198,8 @@
                                 "schema" : {"$ref": "#/components/schemas/ImageResponse"},
                                 "example": {
                                     "created": 1797301121,
-                                    "data"   : [ {"url": "https://example.com/result.png"} ]
+                                    "data"   : [ {"url": "https://example.com/result.png"} ],
+                                    "task"   : {"task_id": "task_example"}
                                 }
                             }
                         }

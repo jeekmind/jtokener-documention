@@ -58,7 +58,7 @@ curl 'https://tokener.jeekmind.com/v1/images/edits' \
 
 ## 返回结果
 
-返回结构与[生成图片](/api-reference/images/generations)相同。将 `data[].b64_json` 解码为图片文件。
+返回结构与[生成图片](/api-reference/images/generations)相同。将 `data[].b64_json` 解码为图片文件。部分模型（如 DR Seedream 5.5）还返回 `task.task_id`，表示本次编辑的公开任务 ID。
 
 ```json
 {

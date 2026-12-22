@@ -48,7 +48,7 @@ Seedance 支持文本、图片、视频、音频参考和首尾帧。`prompt` �
 
 ## 图片生成与编辑
 
-Seedream 5.5 使用同步接口。请求完成后返回 HTTP `200`，从 `data[].url` 或 `data[].b64_json` 获取图片结果，无需查询任务。
+Seedream 5.5 使用同步接口。请求完成后返回 HTTP `200`，从 `data[].url` 或 `data[].b64_json` 获取图片结果，`task.task_id` 为本次图片任务的公开 ID，无需轮询任务。
 
 生成图片时省略 `images`；编辑图片时必须提供 1–10 张 HTTP(S) URL 或 Base64 data URL 参考图。默认输出尺寸为 `2048x2048`，每次输出一张图片。生成入口支持 URL 或 Base64 响应；编辑入口不接受 `response_format`。支持 PNG/JPEG 输出和透明背景（仅 PNG），不接受图片 `watermark`。总像素须为 921,600–8,294,400，宽高比为 1/16–16。不支持文件上传或流式响应。
 
