@@ -15,7 +15,8 @@
                         "directory": "card",
                         "pages"    : [
                             { "group": "欢迎",   "pages": ["index"                      ] },
-                            { "group": "用户入门", "pages": ["user-guide/start/quickstart"] }
+                            { "group": "用户入门", "pages": ["user-guide/start/quickstart"] },
+                            { "group": "用量与费用", "pages": ["user-guide/billing/task-cost"] }
                         ]
                     },
                     {

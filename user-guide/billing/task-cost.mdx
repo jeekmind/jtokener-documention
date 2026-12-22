@@ -1,0 +1,156 @@
+---
+title: "查询单次任务费用"
+description: "了解如何通过 API 查询单次任务的实际费用。"
+---
+
+## 事前准备：获取管理密钥
+
+<Note>
+  管理密钥（访问令牌）与调用模型的 API 密钥互不通用。
+</Note>
+
+1. 登录[X 技元控制台](https://tokener.jeekmind.com/dashboard)，点击左侧的 **安全与访问**。
+
+   ![安全与访问](./assets/pic1.png)
+
+2. 在 **访问令牌** 区域点击 **创建访问令牌**。
+
+   ![创建访问令牌](./assets/pic2.png)
+
+3. 在权限设置中，勾选 **用量** 的 **查看** 权限。
+
+   ![设置用量查看权限](./assets/pic3.png)
+
+4. 创建令牌时，按页面提示完成安全验证。
+
+   ![安全验证](./assets/pic4.png)
+
+5. 创建成功后，立即复制并妥善保存访问令牌。关闭弹窗后将无法再次查看完整令牌。
+
+   ![复制访问令牌](./assets/pic5.png)
+
+## 查询任务消耗额度
+
+使用管理密钥调用 `GET /api/task/self`，通过查询参数 `task_id` 指定要查询的任务 ID。
+
+```bash
+curl 'https://tokener.jeekmind.com/api/task/self?task_id=YOUR_TASK_ID' \
+  -H 'Authorization: Bearer YOUR_ACCESS_TOKEN'
+```
+
+将 `YOUR_TASK_ID` 替换为你的任务 ID，将 `YOUR_ACCESS_TOKEN` 替换为上一步获取的访问令牌。
+
+返回示例（仅展示与费用查询相关的字段）：
+
+```json
+{
+  "success": true,
+  "message": "",
+  "data": {
+    "page": 1,
+    "page_size": 10,
+    "total": 1,
+    "items": [
+      {
+        "task_id": "task_example",
+        "status": "SUCCESS",
+        "quota": 164160
+      }
+    ]
+  }
+}
+```
+
+在 `data.items` 中找到对应任务，读取其 `quota` 字段，即该任务的消耗额度。若列表为空，请检查任务 ID 是否正确。
+
+建议在任务完成后查询费用。
+
+## 获取金额换算配置
+
+调用 `GET /api/status` 获取当前金额换算参数。此接口无需访问令牌。
+
+```bash
+curl 'https://tokener.jeekmind.com/api/status'
+```
+
+返回示例（仅展示与金额换算相关的字段）：
+
+```json
+{
+  "data": {
+    "usd_exchange_rate": 7,
+    "quota_per_unit": 500000
+  }
+}
+```
+
+| 字段 | 说明 |
+| --- | --- |
+| `data.usd_exchange_rate` | 美元兑人民币换算汇率 |
+| `data.quota_per_unit` | 每美元对应的额度 |
+
+## 换算人民币费用
+
+使用任务的消耗额度和接口返回的换算参数计算人民币费用。
+
+```text
+人民币费用（元） = quota / quota_per_unit × usd_exchange_rate
+```
+
+以上面的返回示例为例，费用为 `164160 / 500000 × 7 = 2.29824` 元，约为 2.30 元。
+
+实际计算时，请使用接口返回的换算参数。
+
+## Python 完整示例
+
+以下示例使用 Python 标准库。运行后输入访问令牌和任务 ID，即可查询并计算该任务的人民币费用。
+
+```python
+import json
+from decimal import Decimal
+from getpass import getpass
+from urllib.parse import urlencode
+from urllib.request import Request, urlopen
+
+base_url = "https://tokener.jeekmind.com"
+access_token = getpass("请输入管理密钥（访问令牌）：")
+task_id = input("请输入任务 ID：").strip()
+
+# 查询任务消耗额度
+query = urlencode({"task_id": task_id})
+request = Request(
+    f"{base_url}/api/task/self?{query}",
+    headers={"Authorization": f"Bearer {access_token}"},
+)
+with urlopen(request, timeout=30) as response:
+    result = json.load(response, parse_float=Decimal)
+
+if not result["success"]:
+    raise SystemExit(result.get("message") or "任务查询失败")
+
+task = next(
+    (item for item in result["data"]["items"] if item["task_id"] == task_id),
+    None,
+)
+if task is None:
+    raise SystemExit("未找到对应任务，请检查任务 ID")
+
+quota = Decimal(task["quota"])
+
+# 获取当前金额换算参数
+with urlopen(f"{base_url}/api/status", timeout=30) as response:
+    config = json.load(response, parse_float=Decimal)["data"]
+
+quota_per_unit = Decimal(config["quota_per_unit"])
+usd_exchange_rate = Decimal(config["usd_exchange_rate"])
+
+# 计算人民币费用
+cost = quota / quota_per_unit * usd_exchange_rate
+print(f"任务费用：{cost} 元")
+```
+
+示例输出：
+
+```text
+任务费用：2.29824 元
+```
