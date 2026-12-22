@@ -82,7 +82,7 @@
                             },
                             {
                                 "group": "Audio 系列",
-                                "pages": ["api-reference/xj/seed-tts-30"]
+                                "pages": ["api-reference/xj/seed-tts-30", "api-reference/dr/seed-audio-1.5"]
                             },
                             {
                                 "group": "通义万相系列",

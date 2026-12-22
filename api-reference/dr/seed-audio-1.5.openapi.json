@@ -1,0 +1,837 @@
+{
+    "openapi"   : "3.1.0",
+    "info"      : {"title": "DR Seed Audio 1.5", "version": "1.0.0", "description": "同步生成音频、音频分轨和视频翻配。"},
+    "servers"   : [ {"url": "https://tokener.jeekmind.com"} ],
+    "security"  : [ {"bearerAuth": []} ],
+    "components": {
+        "securitySchemes": { "bearerAuth": {"type": "http", "scheme": "bearer", "description": "技元 API 密钥"} },
+        "schemas"        : {
+            "AudioRequest"  : {
+                "description"         : "使用 content 中的角色组合选择音频任务。",
+                "type"                : "object",
+                "additionalProperties": false,
+                "properties"          : {
+                    "model"         : {"type": "string", "const": "dr-seed-audio-1.5", "description": "模型完整调用名。"},
+                    "content"       : {
+                        "type"       : "array",
+                        "minItems"   : 1,
+                        "maxItems"   : 8,
+                        "items"      : {
+                            "anyOf": [
+                                {"$ref": "#/components/schemas/text"          },
+                                {"$ref": "#/components/schemas/referenceAudio"},
+                                {"$ref": "#/components/schemas/separateAudio" },
+                                {"$ref": "#/components/schemas/referenceImage"},
+                                {"$ref": "#/components/schemas/referenceVideo"},
+                                {"$ref": "#/components/schemas/dubbingVideo"  }
+                            ]
+                        },
+                        "description": "根据角色组合指定音频任务，顺序按原请求保留。"
+                    },
+                    "output_format" : {
+                        "enum"       : ["wav", "mp3", "pcm", "ogg_opus"],
+                        "default"    : "wav",
+                        "description": "输出音频格式，默认 wav。"
+                    },
+                    "audio_config"  : {"$ref": "#/components/schemas/audioConfig"},
+                    "dubbing_config": {"$ref": "#/components/schemas/dubbingConfig"},
+                    "include"       : {
+                        "type"       : "array",
+                        "uniqueItems": true,
+                        "maxItems"   : 5,
+                        "items"      : {
+                            "enum": [
+                                "video_url",              "subtitles.srt",          "subtitles.jsonl",
+                                "subtitles_source.srt",   "subtitles_source.jsonl"
+                            ]
+                        },
+                        "description": "额外返回的字幕或视频产物。"
+                    },
+                    "watermark"     : {"type": "boolean", "default": false, "description": "添加音频水印，默认 false。"}
+                },
+                "required"            : ["model", "content"],
+                "oneOf"               : [
+                    {
+                        "type"      : "object",
+                        "properties": {
+                            "content"       : {
+                                "type"    : "array",
+                                "minItems": 1,
+                                "maxItems": 1,
+                                "items"   : {
+                                    "anyOf": [ {"$ref": "#/components/schemas/text"} ]
+                                },
+                                "allOf"   : [
+                                    {
+                                        "type"       : "array",
+                                        "contains"   : {"$ref": "#/components/schemas/text"},
+                                        "minContains": 1,
+                                        "maxContains": 1
+                                    }
+                                ]
+                            },
+                            "dubbing_config": false,
+                            "include"       : {
+                                "type" : "array",
+                                "items": { "enum": ["subtitles.srt", "subtitles.jsonl"] }
+                            }
+                        },
+                        "required"  : ["content"],
+                        "title"     : "文生音频"
+                    },
+                    {
+                        "type"      : "object",
+                        "properties": {
+                            "content"       : {
+                                "type"    : "array",
+                                "minItems": 2,
+                                "maxItems": 7,
+                                "items"   : {
+                                    "anyOf": [
+                                        {"$ref": "#/components/schemas/text"          },
+                                        {"$ref": "#/components/schemas/referenceAudio"}
+                                    ]
+                                },
+                                "allOf"   : [
+                                    {
+                                        "type"       : "array",
+                                        "contains"   : {"$ref": "#/components/schemas/text"},
+                                        "minContains": 1,
+                                        "maxContains": 1
+                                    },
+                                    {
+                                        "type"       : "array",
+                                        "contains"   : {"$ref": "#/components/schemas/referenceAudio"},
+                                        "minContains": 1,
+                                        "maxContains": 6
+                                    }
+                                ]
+                            },
+                            "dubbing_config": false,
+                            "include"       : {
+                                "type" : "array",
+                                "items": { "enum": ["subtitles.srt", "subtitles.jsonl"] }
+                            }
+                        },
+                        "required"  : ["content"],
+                        "title"     : "参考音色或音频"
+                    },
+                    {
+                        "type"      : "object",
+                        "properties": {
+                            "content"       : {
+                                "type"    : "array",
+                                "minItems": 2,
+                                "maxItems": 2,
+                                "items"   : {
+                                    "anyOf": [
+                                        {"$ref": "#/components/schemas/text"          },
+                                        {"$ref": "#/components/schemas/referenceImage"}
+                                    ]
+                                },
+                                "allOf"   : [
+                                    {
+                                        "type"       : "array",
+                                        "contains"   : {"$ref": "#/components/schemas/text"},
+                                        "minContains": 1,
+                                        "maxContains": 1
+                                    },
+                                    {
+                                        "type"       : "array",
+                                        "contains"   : {"$ref": "#/components/schemas/referenceImage"},
+                                        "minContains": 1,
+                                        "maxContains": 1
+                                    }
+                                ]
+                            },
+                            "dubbing_config": false,
+                            "include"       : {
+                                "type" : "array",
+                                "items": { "enum": ["subtitles.srt", "subtitles.jsonl"] }
+                            }
+                        },
+                        "required"  : ["content"],
+                        "title"     : "参考图片"
+                    },
+                    {
+                        "type"      : "object",
+                        "properties": {
+                            "content"       : {
+                                "type"    : "array",
+                                "minItems": 2,
+                                "maxItems": 8,
+                                "items"   : {
+                                    "anyOf": [
+                                        {"$ref": "#/components/schemas/text"          },
+                                        {"$ref": "#/components/schemas/referenceVideo"},
+                                        {"$ref": "#/components/schemas/referenceAudio"}
+                                    ]
+                                },
+                                "allOf"   : [
+                                    {
+                                        "type"       : "array",
+                                        "contains"   : {"$ref": "#/components/schemas/text"},
+                                        "minContains": 1,
+                                        "maxContains": 1
+                                    },
+                                    {
+                                        "type"       : "array",
+                                        "contains"   : {"$ref": "#/components/schemas/referenceVideo"},
+                                        "minContains": 1,
+                                        "maxContains": 1
+                                    },
+                                    {
+                                        "type"       : "array",
+                                        "contains"   : {"$ref": "#/components/schemas/referenceAudio"},
+                                        "minContains": 0,
+                                        "maxContains": 6
+                                    }
+                                ]
+                            },
+                            "dubbing_config": false,
+                            "include"       : {
+                                "type" : "array",
+                                "items": { "enum": ["video_url", "subtitles.srt", "subtitles.jsonl"] }
+                            }
+                        },
+                        "required"  : ["content"],
+                        "title"     : "参考视频生音频"
+                    },
+                    {
+                        "type"      : "object",
+                        "properties": {
+                            "content"       : {
+                                "type"    : "array",
+                                "minItems": 2,
+                                "maxItems": 2,
+                                "items"   : {
+                                    "anyOf": [
+                                        {"$ref": "#/components/schemas/text"         },
+                                        {"$ref": "#/components/schemas/separateAudio"}
+                                    ]
+                                },
+                                "allOf"   : [
+                                    {
+                                        "type"       : "array",
+                                        "contains"   : {"$ref": "#/components/schemas/text"},
+                                        "minContains": 1,
+                                        "maxContains": 1
+                                    },
+                                    {
+                                        "type"       : "array",
+                                        "contains"   : {"$ref": "#/components/schemas/separateAudio"},
+                                        "minContains": 1,
+                                        "maxContains": 1
+                                    }
+                                ]
+                            },
+                            "dubbing_config": false,
+                            "include"       : {"type": "array", "maxItems": 0},
+                            "audio_config"  : {
+                                "type"      : "object",
+                                "properties": {"speech_rate": false, "loudness_rate": false, "pitch_rate": false}
+                            }
+                        },
+                        "required"  : ["content"],
+                        "title"     : "音频分轨"
+                    },
+                    {
+                        "type"      : "object",
+                        "properties": {
+                            "content"       : {
+                                "type"    : "array",
+                                "minItems": 1,
+                                "maxItems": 1,
+                                "items"   : {
+                                    "anyOf": [ {"$ref": "#/components/schemas/dubbingVideo"} ]
+                                },
+                                "allOf"   : [
+                                    {
+                                        "type"       : "array",
+                                        "contains"   : {"$ref": "#/components/schemas/dubbingVideo"},
+                                        "minContains": 1,
+                                        "maxContains": 1
+                                    }
+                                ]
+                            },
+                            "dubbing_config": {"$ref": "#/components/schemas/dubbingConfig"},
+                            "include"       : {
+                                "type" : "array",
+                                "items": {
+                                    "enum": [
+                                        "video_url",              "subtitles.srt",          "subtitles.jsonl",
+                                        "subtitles_source.srt",   "subtitles_source.jsonl"
+                                    ]
+                                }
+                            },
+                            "audio_config"  : {
+                                "type"      : "object",
+                                "properties": {"speech_rate": false, "loudness_rate": false, "pitch_rate": false}
+                            }
+                        },
+                        "required"  : ["content", "dubbing_config"],
+                        "title"     : "视频翻配"
+                    }
+                ],
+                "allOf"               : [
+                    {
+                        "if"  : {
+                            "type"      : "object",
+                            "properties": { "output_format": {"const": "ogg_opus"} },
+                            "required"  : ["output_format"]
+                        },
+                        "then": {
+                            "type"      : "object",
+                            "properties": {
+                                "audio_config": {
+                                    "type"      : "object",
+                                    "properties": { "sample_rate": {"const": 48000} }
+                                }
+                            }
+                        }
+                    }
+                ]
+            },
+            "AudioResponse" : {
+                "title"               : "成功",
+                "description"         : "同步音频任务成功结果。成功时直接返回 JSON，无需查询任务。可选字段按实际结果返回。",
+                "type"                : "object",
+                "additionalProperties": true,
+                "properties"          : {
+                    "id"            : {"type": "string", "minLength": 1, "pattern": "\\S", "description": "公开任务 ID。"},
+                    "created"       : {"type": "integer", "minimum": 0, "description": "Unix 创建时间（秒）。"},
+                    "model"         : {
+                        "type"       : "string",
+                        "minLength"  : 1,
+                        "pattern"    : "\\S",
+                        "description": "实际使用的模型版本。"
+                    },
+                    "output_format" : { "enum": ["wav", "mp3", "pcm", "ogg_opus"], "description": "实际输出音频格式。" },
+                    "audio_config"  : {
+                        "description"         : "实际生效的音频配置。",
+                        "type"                : "object",
+                        "additionalProperties": true,
+                        "properties"          : {
+                            "sample_rate"  : { "enum": [8000, 16000, 24000, 32000, 44100, 48000], "description": "实际输出采样率（Hz）。" },
+                            "speech_rate"  : {
+                                "type"       : "integer",
+                                "minimum"    : -50,
+                                "maximum"    : 100,
+                                "description": "生效语速。"
+                            },
+                            "loudness_rate": {
+                                "type"       : "integer",
+                                "minimum"    : -50,
+                                "maximum"    : 100,
+                                "description": "生效音量。"
+                            },
+                            "pitch_rate"   : {"type": "integer", "minimum": -12, "maximum": 12, "description": "生效音调。"}
+                        }
+                    },
+                    "dubbing_config": {
+                        "description"         : "实际生效的视频翻配配置。",
+                        "type"                : "object",
+                        "additionalProperties": true,
+                        "properties"          : {
+                            "target_language": {
+                                "description": "翻配目标语言。",
+                                "enum": [
+                                    "zh",    "en",    "ja",    "ko",    "de",    "fr",    "pt-BR", "th",    "id",
+                                    "vi",    "ms",    "fil",   "it",    "ru",    "nl",    "pl",    "tr",    "sv",
+                                    "es-ES", "es-MX", "ar",    "pt-PT", "fi",    "da",    "no",    "cs",    "hu",
+                                    "el",    "ro",    "hi"
+                                ]
+                            }
+                        },
+                        "required"            : ["target_language"]
+                    },
+                    "content"       : {
+                        "description"         : "音频产物及根据实际结果返回的视频和字幕。",
+                        "type"                : "object",
+                        "additionalProperties": true,
+                        "properties"          : {
+                            "audios"          : {
+                                "description": "音频结果数组。音频分轨返回 1–6 条音轨，其他任务返回一条。",
+                                "type"    : "array",
+                                "minItems": 1,
+                                "maxItems": 6,
+                                "items"   : {
+                                    "type"                : "object",
+                                    "additionalProperties": true,
+                                    "properties"          : {
+                                        "url"        : {
+                                            "type"       : "string",
+                                            "format"     : "uri",
+                                            "pattern"    : "^https?://[^\\s/?#]+(?:[/?#]\\S*)?$",
+                                            "description": "音频下载 URL，请及时下载保存。"
+                                        },
+                                        "type"       : { "enum": ["speaker", "sfx", "bgm", "composite"], "description": "音轨类型，分别表示人声、音效、背景音乐和混合音轨。" },
+                                        "description": {"type": "string", "description": "音轨描述。"}
+                                    },
+                                    "required"            : ["url"]
+                                }
+                            },
+                            "subtitles"       : {"$ref": "#/components/schemas/SubtitleList", "description": "生成字幕数组，每种格式最多返回一项。"},
+                            "subtitles_source": {"$ref": "#/components/schemas/SubtitleList", "description": "原文字幕数组，每种格式最多返回一项。"},
+                            "video_url"       : {
+                                "type"       : "string",
+                                "format"     : "uri",
+                                "pattern"    : "^https?://[^\\s/?#]+(?:[/?#]\\S*)?$",
+                                "description": "可选的视频产物下载 URL，请及时下载保存。"
+                            }
+                        },
+                        "required"            : ["audios"]
+                    },
+                    "usage"         : {
+                        "description"         : "音频输出时长信息。",
+                        "type"                : "object",
+                        "additionalProperties": true,
+                        "properties"          : {
+                            "duration_ms"      : {
+                                "type"       : "integer",
+                                "minimum"    : 1,
+                                "maximum"    : 2160000,
+                                "description": "原始输出时长（毫秒），分轨为各音轨的累计时长。"
+                            },
+                            "final_duration_ms": {"type": "integer", "minimum": 0, "description": "后处理后音频时长（毫秒）。"}
+                        },
+                        "required"            : ["duration_ms"]
+                    },
+                    "error"         : {"type": "null", "description": "成功时为 null 或省略。"}
+                },
+                "required"            : ["id", "content", "usage"],
+                "allOf"               : [
+                    {
+                        "if"  : {
+                            "type"      : "object",
+                            "properties": {
+                                "content": {
+                                    "type"      : "object",
+                                    "properties": { "audios": {"type": "array", "maxItems": 1} },
+                                    "required"  : ["audios"]
+                                }
+                            },
+                            "required"  : ["content"]
+                        },
+                        "then": {
+                            "type"      : "object",
+                            "properties": {
+                                "usage": {
+                                    "type"      : "object",
+                                    "properties": { "duration_ms": {"type": "integer", "maximum": 360000} }
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "if"  : {
+                            "type"      : "object",
+                            "properties": { "output_format": {"const": "ogg_opus"} },
+                            "required"  : ["output_format"]
+                        },
+                        "then": {
+                            "type"      : "object",
+                            "properties": {
+                                "audio_config": {
+                                    "type"      : "object",
+                                    "properties": { "sample_rate": {"const": 48000} }
+                                }
+                            }
+                        }
+                    }
+                ]
+            },
+            "SubtitleList"  : {
+                "title"      : "字幕列表",
+                "description": "SRT 和 JSONL 格式各最多返回一项。",
+                "type"       : "array",
+                "maxItems"   : 2,
+                "items"      : {
+                    "type"                : "object",
+                    "additionalProperties": true,
+                    "properties"          : {
+                        "format": {"enum": ["srt", "jsonl"], "description": "字幕格式。"},
+                        "url"   : {
+                            "type"       : "string",
+                            "format"     : "uri",
+                            "pattern"    : "^https?://[^\\s/?#]+(?:[/?#]\\S*)?$",
+                            "description": "字幕下载 URL，请及时下载保存。"
+                        }
+                    },
+                    "required"            : ["format", "url"]
+                },
+                "allOf"      : [
+                    {
+                        "type"       : "array",
+                        "contains"   : {"type": "object", "properties": {"format": {"const": "srt"}}, "required": ["format"]},
+                        "minContains": 0,
+                        "maxContains": 1
+                    },
+                    {
+                        "type"       : "array",
+                        "contains"   : {"type": "object", "properties": {"format": {"const": "jsonl"}}, "required": ["format"]},
+                        "minContains": 0,
+                        "maxContains": 1
+                    }
+                ]
+            },
+            "AudioErrorResponse": {
+                "title"               : "错误",
+                "description"         : "音频请求失败时的错误响应，根据 HTTP 状态码和 error 中的信息处理失败原因。",
+                "type"                : "object",
+                "additionalProperties": true,
+                "properties"          : {
+                    "error": {
+                        "type"                : "object",
+                        "additionalProperties": true,
+                        "properties"          : {
+                            "code"   : {"type": "string", "minLength": 1, "pattern": "\\S", "description": "错误标识。"},
+                            "message": {"type": "string", "minLength": 1, "pattern": "\\S", "description": "具体错误原因。"}
+                        },
+                        "required"            : ["code", "message"]
+                    }
+                },
+                "required"            : ["error"]
+            },
+            "text"          : {
+                "title"               : "文本",
+                "type"                : "object",
+                "additionalProperties": false,
+                "properties"          : {
+                    "type": {"const": "text"},
+                    "text": {
+                        "type"       : "string",
+                        "minLength"  : 1,
+                        "maxLength"  : 10000,
+                        "pattern"    : "\\S",
+                        "description": "生成或分轨提示词。"
+                    }
+                },
+                "required"            : ["type", "text"]
+            },
+            "referenceAudio": {
+                "title"               : "参考音频或音色",
+                "type"                : "object",
+                "additionalProperties": false,
+                "properties"          : {
+                    "type"     : {"const": "audio_url"},
+                    "role"     : {"const": "reference_audio"},
+                    "audio_url": {
+                        "type"                : "object",
+                        "additionalProperties": false,
+                        "properties"          : {
+                            "url": {
+                                "type": "string",
+                                "format": "uri",
+                                "pattern": "^(?:https?://[^\\s/?#]+(?:[/?#]\\S*)?|data:audio/(?:wav|mp3|mpeg);base64,[A-Za-z0-9+/]+={0,2}|speaker://[^\\s/?#]+|file://[^\\s/?#]+)$",
+                                "description": "参考音频或已注册音色。音频 2–30 秒、15 MB；最多 6 段、累计 180 秒。"
+                            }
+                        },
+                        "required"            : ["url"]
+                    }
+                },
+                "required"            : ["type", "role", "audio_url"]
+            },
+            "separateAudio" : {
+                "title"               : "待分轨音频",
+                "type"                : "object",
+                "additionalProperties": false,
+                "properties"          : {
+                    "type"     : {"const": "audio_url"},
+                    "role"     : {"const": "separate_audio"},
+                    "audio_url": {
+                        "type"                : "object",
+                        "additionalProperties": false,
+                        "properties"          : {
+                            "url": {
+                                "type": "string",
+                                "format": "uri",
+                                "pattern": "^(?:https?://[^\\s/?#]+(?:[/?#]\\S*)?|data:audio/(?:wav|mp3|mpeg);base64,[A-Za-z0-9+/]+={0,2})$",
+                                "description": "待分轨音频，2–360 秒、90 MB。"
+                            }
+                        },
+                        "required"            : ["url"]
+                    }
+                },
+                "required"            : ["type", "role", "audio_url"]
+            },
+            "referenceImage": {
+                "title"               : "参考图片",
+                "type"                : "object",
+                "additionalProperties": false,
+                "properties"          : {
+                    "type"     : {"const": "image_url"},
+                    "role"     : {"const": "reference_image"},
+                    "image_url": {
+                        "type"                : "object",
+                        "additionalProperties": false,
+                        "properties"          : {
+                            "url": {
+                                "type": "string",
+                                "format": "uri",
+                                "pattern": "^(?:https?://[^\\s/?#]+(?:[/?#]\\S*)?|data:image/(?:jpeg|png|webp|bmp|tiff|gif|heic|heif);base64,[A-Za-z0-9+/]+={0,2})$",
+                                "description": "参考图片，最多 1 张，10 MB，边长 300–6000 px，宽高比 0.4–2.5。"
+                            }
+                        },
+                        "required"            : ["url"]
+                    }
+                },
+                "required"            : ["type", "role", "image_url"]
+            },
+            "referenceVideo": {
+                "title"               : "参考视频",
+                "type"                : "object",
+                "additionalProperties": false,
+                "properties"          : {
+                    "type"     : {"const": "video_url"},
+                    "role"     : {"const": "reference_video"},
+                    "video_url": {
+                        "type"                : "object",
+                        "additionalProperties": false,
+                        "properties"          : {
+                            "url": {
+                                "type"       : "string",
+                                "format"     : "uri",
+                                "pattern"    : "^(?:https?://[^\\s/?#]+(?:[/?#]\\S*)?|tos://[^\\s/?#]+/[^\\s?#]+)$",
+                                "description": "参考视频，MP4/MOV，4–360 秒，360p–1080p，12–60 FPS。"
+                            }
+                        },
+                        "required"            : ["url"]
+                    }
+                },
+                "required"            : ["type", "role", "video_url"]
+            },
+            "dubbingVideo"  : {
+                "title"               : "待翻配视频",
+                "type"                : "object",
+                "additionalProperties": false,
+                "properties"          : {
+                    "type"     : {"const": "video_url"},
+                    "role"     : {"const": "dubbing_video"},
+                    "video_url": {
+                        "type"                : "object",
+                        "additionalProperties": false,
+                        "properties"          : {
+                            "url": {
+                                "type"       : "string",
+                                "format"     : "uri",
+                                "pattern"    : "^(?:https?://[^\\s/?#]+(?:[/?#]\\S*)?|tos://[^\\s/?#]+/[^\\s?#]+)$",
+                                "description": "待翻配视频，MP4/MOV，4–360 秒，360p–1080p，12–60 FPS。"
+                            }
+                        },
+                        "required"            : ["url"]
+                    }
+                },
+                "required"            : ["type", "role", "video_url"]
+            },
+            "audioConfig"   : {
+                "type"                : "object",
+                "additionalProperties": false,
+                "properties"          : {
+                    "sample_rate"  : {
+                        "enum"       : [8000, 16000, 24000, 32000, 44100, 48000],
+                        "description": "输出采样率（Hz）。默认 44100，OGG Opus 默认及仅允许 48000。"
+                    },
+                    "speech_rate"  : {"type": "integer", "minimum": -50, "maximum": 100, "description": "语速调整，默认 0。"},
+                    "loudness_rate": {"type": "integer", "minimum": -50, "maximum": 100, "description": "音量调整，默认 0。"},
+                    "pitch_rate"   : {"type": "integer", "minimum": -12, "maximum": 12, "description": "音调调整，默认 0。"}
+                }
+            },
+            "dubbingConfig" : {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                    "target_language"     : {
+                        "enum": [
+                            "zh",    "en",    "ja",    "ko",    "de",    "fr",    "pt-BR", "th",    "id",    "vi",
+                            "ms",    "fil",   "it",    "ru",    "nl",    "pl",    "tr",    "sv",    "es-ES", "es-MX",
+                            "ar",    "pt-PT", "fi",    "da",    "no",    "cs",    "hu",    "el",    "ro",    "hi"
+                        ]
+                    },
+                    "dialogue_enhancement": {
+                        "enum"       : ["off", "low", "medium", "high"],
+                        "description": "人声增强，默认 off。"
+                    },
+                    "custom_subtitle"     : {
+                        "type"                : "object",
+                        "additionalProperties": false,
+                        "properties"          : {
+                            "format": {"const": "srt"},
+                            "url"   : {
+                                "type"       : "string",
+                                "format"     : "uri",
+                                "pattern"    : "^(?:https?://[^\\s/?#]+(?:[/?#]\\S*)?|tos://[^\\s/?#]+/[^\\s?#]+)$",
+                                "description": "UTF-8 SRT 字幕。时间轴须符合规范，单句时间窗不超过 15 秒。"
+                            }
+                        },
+                        "required"            : ["format", "url"]
+                    },
+                    "glossaries"          : {
+                        "type"    : "array",
+                        "maxItems": 20,
+                        "items"   : {
+                            "type"                : "object",
+                            "additionalProperties": false,
+                            "properties"          : {
+                                "source": {
+                                    "type"       : "string",
+                                    "minLength"  : 1,
+                                    "pattern"    : "\\S",
+                                    "description": "源词，最多 50 字符或 5 个单词。",
+                                    "anyOf"      : [ {"maxLength": 50}, {"pattern": "^\\s*\\S+(?:\\s+\\S+){0,4}\\s*$"} ]
+                                },
+                                "target": {
+                                    "type"       : "string",
+                                    "minLength"  : 1,
+                                    "pattern"    : "\\S",
+                                    "description": "目标词，省略表示热词；最多 50 字符或 5 个单词。",
+                                    "anyOf"      : [ {"maxLength": 50}, {"pattern": "^\\s*\\S+(?:\\s+\\S+){0,4}\\s*$"} ]
+                                }
+                            },
+                            "required"            : ["source"]
+                        }
+                    }
+                },
+                "required": ["target_language"],
+                "not": { "required": ["custom_subtitle", "glossaries"] }
+            }
+        }
+    },
+    "paths"     : {
+        "/dr/api/v3/contents/generations": {
+            "post": {
+                "operationId": "drSeedAudio15Generate",
+                "summary"    : "DR Seed Audio 1.5",
+                "description": "根据素材组合生成音频，同步返回音频及可选视频和字幕产物。",
+                "requestBody": {
+                    "required": true,
+                    "content" : {
+                        "application/json": {
+                            "schema"  : {"$ref": "#/components/schemas/AudioRequest"},
+                            "examples": {
+                                "text"          : {
+                                    "summary": "文生音频",
+                                    "value"  : {
+                                        "model"        : "dr-seed-audio-1.5",
+                                        "content"      : [ {"type": "text", "text": "你好，欢迎收听今天的节目。"} ],
+                                        "output_format": "mp3"
+                                    }
+                                },
+                                "referenceAudio": {
+                                    "summary": "参考音色或音频",
+                                    "value"  : {
+                                        "model"  : "dr-seed-audio-1.5",
+                                        "content": [
+                                            {"type": "text", "text": "你好，欢迎收听今天的节目。"},
+                                            {
+                                                "type"     : "audio_url",
+                                                "role"     : "reference_audio",
+                                                "audio_url": {"url": "https://example.com/reference.mp3"}
+                                            }
+                                        ]
+                                    }
+                                },
+                                "referenceImage": {
+                                    "summary": "参考图片",
+                                    "value"  : {
+                                        "model"  : "dr-seed-audio-1.5",
+                                        "content": [
+                                            {"type": "text", "text": "为图片中的海浪生成环境音。"},
+                                            {
+                                                "type"     : "image_url",
+                                                "role"     : "reference_image",
+                                                "image_url": {"url": "https://example.com/beach.png"}
+                                            }
+                                        ]
+                                    }
+                                },
+                                "referenceVideo": {
+                                    "summary": "参考视频生音频",
+                                    "value"  : {
+                                        "model"  : "dr-seed-audio-1.5",
+                                        "content": [
+                                            {"type": "text", "text": "为视频生成自然的对白和背景音。"},
+                                            {
+                                                "type"     : "video_url",
+                                                "role"     : "reference_video",
+                                                "video_url": {"url": "https://example.com/reference.mp4"}
+                                            },
+                                            {
+                                                "type"     : "audio_url",
+                                                "role"     : "reference_audio",
+                                                "audio_url": {"url": "https://example.com/reference.mp3"}
+                                            }
+                                        ],
+                                        "include": ["video_url", "subtitles.srt"]
+                                    }
+                                },
+                                "separation"    : {
+                                    "summary": "音频分轨",
+                                    "value"  : {
+                                        "model"  : "dr-seed-audio-1.5",
+                                        "content": [
+                                            {"type": "text", "text": "分离人声和背景音乐。"},
+                                            {
+                                                "type"     : "audio_url",
+                                                "role"     : "separate_audio",
+                                                "audio_url": {"url": "https://example.com/mixed.mp3"}
+                                            }
+                                        ]
+                                    }
+                                },
+                                "dubbing"       : {
+                                    "summary": "视频翻配",
+                                    "value"  : {
+                                        "model"         : "dr-seed-audio-1.5",
+                                        "content"       : [
+                                            {
+                                                "type"     : "video_url",
+                                                "role"     : "dubbing_video",
+                                                "video_url": {"url": "https://example.com/dialogue.mp4"}
+                                            }
+                                        ],
+                                        "dubbing_config": {"target_language": "en"},
+                                        "include"       : ["video_url", "subtitles.srt", "subtitles_source.srt"]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses"  : {
+                    "200": {
+                        "description": "音频任务成功，同步返回 JSON，无需查询任务。",
+                        "content"    : {
+                            "application/json": {
+                                "schema" : {"$ref": "#/components/schemas/AudioResponse"},
+                                "example": {
+                                    "id"           : "task_example",
+                                    "output_format": "mp3",
+                                    "content"      : {
+                                        "audios": [ {"url": "https://example.com/result.mp3"} ]
+                                    },
+                                    "usage"        : {"duration_ms": 12500, "final_duration_ms": 12500}
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "请求错误，请检查素材组合、URL 和参数限制。",
+                        "content"    : {
+                            "application/json": {
+                                "schema" : {"$ref": "#/components/schemas/AudioErrorResponse"},
+                                "example": {"error": {"code": "upstream_error", "message": "InvalidParameter: Invalid request"}}
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "其他请求错误或服务错误，请根据 HTTP 状态码及错误信息处理。",
+                        "content"    : {
+                            "application/json": {"schema": {"$ref": "#/components/schemas/AudioErrorResponse"}}
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

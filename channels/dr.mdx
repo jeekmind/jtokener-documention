@@ -1,9 +1,9 @@
 ---
 title: "DR 渠道"
-description: "查看 DR 渠道的 Seedance 视频模型和 Seedream 5.5 图片模型，以及各模型的调用入口。"
+description: "查看 DR 渠道的 Seedance 视频、Seedream 5.5 图片和 Seed Audio 1.5 音频模型，以及各模型的调用入口。"
 ---
 
-你可以使用技元 API 密钥调用 DR 渠道的视频和图片模型。接口基础地址为 `https://tokener.jeekmind.com`，请求使用 JSON。
+你可以使用技元 API 密钥调用 DR 渠道的视频、图片和音频模型。接口基础地址为 `https://tokener.jeekmind.com`，请求使用 JSON。
 
 ## 模型与入口
 
@@ -16,6 +16,7 @@ description: "查看 DR 渠道的 Seedance 视频模型和 Seedream 5.5 图片�
 | [DR Seedance 2.5 Flash](/api-reference/dr/seedance25-flash) | `dr-seedance-2.5-flash` | `POST /v1/videos` |
 | [DR Seedream 5.5 生成图片](/api-reference/dr/seedream55) | `dr-seedream-5-5` | `POST /v1/images/generations` |
 | [DR Seedream 5.5 编辑图片](/api-reference/dr/seedream55-edits) | `dr-seedream-5-5` | `POST /v1/images/edits` |
+| [DR Seed Audio 1.5](/api-reference/dr/seed-audio-1.5) | `dr-seed-audio-1.5` | `POST /dr/api/v3/contents/generations` |
 
 按[快速入门](/user-guide/start/quickstart)获取密钥，请求头使用 `Authorization: Bearer YOUR_API_KEY` 和 `Content-Type: application/json`。`model` 使用上表完整调用名，保留 `dr-` 前缀。
 
@@ -48,5 +49,13 @@ Seedream 5.5 使用同步接口。请求完成后返回 HTTP `200`，从 `data[]
 生成图片时省略 `images`；编辑图片时必须提供 1–10 张 HTTP(S) URL 或 Base64 data URL 参考图。默认输出尺寸为 `2048x2048`，每次输出一张图片。生成入口支持 URL 或 Base64 响应；编辑入口不接受 `response_format`。支持 PNG/JPEG 输出和透明背景（仅 PNG），不接受图片 `watermark`。总像素须为 921,600–8,294,400，宽高比为 1/16–16。不支持文件上传或流式响应。
 
 请求参数和示例见[生成图片](/api-reference/dr/seedream55)与[编辑图片](/api-reference/dr/seedream55-edits)。请及时下载并保存图片，链接不保证长期有效。
+
+## 音频生成
+
+Seed Audio 1.5 使用同步 JSON 接口，支持文本生成音频、参考音色或音频、参考图片或视频、音频分轨和视频翻配。通过 `content` 中的内容类型和角色组合选择任务模式。输出格式支持 WAV、MP3、PCM 和 OGG Opus，默认 WAV。
+
+成功后直接从 `content.audios` 获取音频 URL，无需轮询任务。根据任务模式，还可以请求配音视频、字幕和原文字幕。请及时下载保存产物。
+
+完整参数、素材限制及请求示例见 [DR Seed Audio 1.5](/api-reference/dr/seed-audio-1.5)。
 
 价格请查看[模型广场](https://tokener.jeekmind.com/pricing)。HTTP 错误见[错误处理](/api-reference/errors)。

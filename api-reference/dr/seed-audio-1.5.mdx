@@ -1,0 +1,87 @@
+---
+title: "DR Seed Audio 1.5"
+description: "同步生成音频、参考素材配音、音频分轨和视频翻配，返回音频及可选视频、字幕 URL。"
+openapi: "api-reference/dr/seed-audio-1.5.openapi.json POST /dr/api/v3/contents/generations"
+---
+
+使用技元 API 密钥向 `POST /dr/api/v3/contents/generations` 提交 JSON 请求。接口基础地址为 `https://tokener.jeekmind.com`，请求头使用 `Authorization: Bearer YOUR_API_KEY` 和 `Content-Type: application/json`。
+
+## 请求示例
+
+```bash
+curl --request POST 'https://tokener.jeekmind.com/dr/api/v3/contents/generations' \
+  --header 'Authorization: Bearer YOUR_API_KEY' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "model": "dr-seed-audio-1.5",
+    "content": [{"type": "text", "text": "你好，欢迎收听今天的节目。"}],
+    "output_format": "mp3"
+  }'
+```
+
+## 请求规则
+
+`model` 使用 `dr-seed-audio-1.5`。`content` 必填，包含 1–8 项。所有文本项必须包含非空的 `text`，最多 10000 个字符；媒体项需要指定 `type`、`role` 和对应的 URL 对象。
+
+| 任务模式 | `content` 组合 |
+| --- | --- |
+| 文生音频 | 1 条文本 |
+| 参考音色或音频 | 1 条文本 + 1–6 项 `reference_audio` |
+| 参考图片 | 1 条文本 + 1 项 `reference_image` |
+| 参考视频生音频 | 1 条文本 + 1 项 `reference_video` + 0–6 项 `reference_audio` |
+| 音频分轨 | 1 条文本 + 1 项 `separate_audio` |
+| 视频翻配 | 1 项 `dubbing_video`，另需提供 `dubbing_config` |
+
+每次请求只能使用一种上述组合。视频翻配仅接受视频素材，其他模式均需文本。生成时可在文本中描述期望音频时长。
+
+### 素材类型和限制
+
+| `type` | `role` | 素材字段及限制 |
+| --- | --- | --- |
+| `audio_url` | `reference_audio` | `audio_url.url`，WAV/MP3，单段 2–30 秒、最多 15 MB，累计最多 180 秒 |
+| `audio_url` | `separate_audio` | `audio_url.url`，WAV/MP3，2–360 秒、最多 90 MB |
+| `image_url` | `reference_image` | `image_url.url`，JPEG/PNG/WebP/BMP/TIFF/GIF/HEIC/HEIF，最多 10 MB，边长 300–6000 px，宽高比 0.4–2.5 |
+| `video_url` | `reference_video` 或 `dubbing_video` | `video_url.url`，MP4/MOV，4–360 秒，360p–1080p，12–60 FPS，边长 300–6000 px，宽高比 0.4–2.5，总像素 172800–2086876 |
+
+素材支持 HTTP(S) URL。音频和图片还支持对应格式的 Base64 data URL。参考音频允许 `speaker://` 和 `file://`，视频和自定义字幕允许 `tos://`，这些资源地址需要相应的访问权限。公网视频文件最多 200 MB，TOS 视频对象最多 1 GB。请确保素材可访问并符合格式、时长及尺寸要求。
+
+### 输出配置
+
+`output_format` 支持 `wav`（默认）、`mp3`、`pcm`、`ogg_opus`。`watermark` 为布尔值，默认 `false`。
+
+| `audio_config` 字段 | 可取值 | 默认 |
+| --- | --- | --- |
+| `sample_rate` | 8000、16000、24000、32000、44100、48000（Hz） | 44100 |
+| `speech_rate` | -50–100，整数 | 0 |
+| `loudness_rate` | -50–100，整数 | 0 |
+| `pitch_rate` | -12–12，整数 | 0 |
+
+使用 `ogg_opus` 时仅支持 48000 Hz，默认也是 48000 Hz。音频分轨和视频翻配只允许其中的 `sample_rate`。
+
+### 视频翻配配置
+
+`dubbing_config` 仅用于视频翻配，其中 `target_language` 必填。支持以下语言代码：
+
+`zh`、`en`、`ja`、`ko`、`de`、`fr`、`pt-BR`、`th`、`id`、`vi`、`ms`、`fil`、`it`、`ru`、`nl`、`pl`、`tr`、`sv`、`es-ES`、`es-MX`、`ar`、`pt-PT`、`fi`、`da`、`no`、`cs`、`hu`、`el`、`ro`、`hi`。
+
+- `dialogue_enhancement` 控制人声增强，支持 `off`（默认）、`low`、`medium`、`high`。
+- `custom_subtitle` 指定外部字幕，包含 `format: "srt"` 和 `url`。字幕须为 UTF-8 SRT，时间轴合法，单句时间窗最多 15 秒。
+- `glossaries` 最多 20 个词条，每项包含必填的 `source` 和可选的 `target`。省略 `target` 表示热词。每个源词或目标词最多 50 字符或 5 个单词。
+
+`custom_subtitle` 和 `glossaries` 只能选择其中一项。
+
+### 附加产物
+
+通过 `include` 请求额外结果，数组中的值不能重复。
+
+| 值 | 适用任务 |
+| --- | --- |
+| `video_url` | 参考视频生音频、视频翻配 |
+| `subtitles.srt`、`subtitles.jsonl` | 文生音频、参考素材生音频、视频翻配 |
+| `subtitles_source.srt`、`subtitles_source.jsonl` | 视频翻配 |
+
+音频分轨仅返回音轨。视频翻配使用外部字幕时，响应可能省略字幕产物。
+
+请使用实际响应中的 URL 下载并及时保存文件。出现请求错误时，读取 `error.code` 和 `error.message`，检查素材组合、参数范围和素材 URL 是否有效，详见[错误处理](/api-reference/errors)。
+
+价格按任务类型和音频时长计费，具体单价请查看[模型广场](https://tokener.jeekmind.com/pricing)。全部模型见 [DR 渠道](/channels/dr)。
