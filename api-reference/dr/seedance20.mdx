@@ -18,7 +18,7 @@ openapi: "api-reference/dr/seedance20.openapi.json POST /v1/videos"
 
 ## 生成选项
 
-`options.watermark` 为布尔值，默认 `false`。`options.generate_audio` 和 `options.return_last_frame` 均为可选布尔值，省略时不指定音频生成或尾帧返回行为。
+`options.watermark`、`options.generate_audio` 和 `options.return_last_frame` 均为可选布尔值，默认分别为 `false`、`true` 和 `false`。默认生成与画面同步的音频，不返回尾帧。
 
 不支持提示词优化、随机种子、Base64 素材或文件直传。请省略不支持的字段；未知字段会被拒绝。示例素材 URL 为占位符，请替换为生成期间持续可访问的地址。
 

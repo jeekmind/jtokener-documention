@@ -14,6 +14,8 @@ description: "查看 DR 渠道的 Seedance 视频、Seedream 5.5 图片和 Seed 
 | [DR Seedance 2.0 Fast](/api-reference/dr/seedance20-fast) | `dr-seedance-2.0-fast` | `POST /v1/videos` |
 | [DR Seedance 2.0 Mini](/api-reference/dr/seedance20-mini) | `dr-seedance-2.0-mini` | `POST /v1/videos` |
 | [DR Seedance 2.5 Flash](/api-reference/dr/seedance25-flash) | `dr-seedance-2.5-flash` | `POST /v1/videos` |
+| [DR Seedance 2.6](/api-reference/dr/seedance26) | `dr-seedance-2.6` | `POST /v1/videos` |
+| [DR Seedance 2.6 Flash](/api-reference/dr/seedance26-flash) | `dr-seedance-2.6-flash` | `POST /v1/videos` |
 | [DR Seedream 5.5 生成图片](/api-reference/dr/seedream55) | `dr-seedream-5-5` | `POST /v1/images/generations` |
 | [DR Seedream 5.5 编辑图片](/api-reference/dr/seedream55-edits) | `dr-seedream-5-5` | `POST /v1/images/edits` |
 | [DR Seed Audio 1.5](/api-reference/dr/seed-audio-1.5) | `dr-seed-audio-1.5` | `POST /dr/api/v3/contents/generations` |
@@ -22,7 +24,7 @@ description: "查看 DR 渠道的 Seedance 视频、Seedream 5.5 图片和 Seed 
 
 ## 视频生成
 
-Seedance 支持文本、图片、视频、音频参考和首尾帧。`prompt` 和 `input_references` 至少提供一项。水印默认关闭，音频和尾帧开关可选。
+Seedance 支持文本、图片、视频、音频参考和首尾帧。`prompt` 和 `input_references` 至少提供一项。默认生成音频，关闭水印和尾帧返回，可通过 `options` 调整。
 
 | 模型 | 时长（秒） | 分辨率 | 参考图片 / 视频 / 音频上限 |
 | --- | --- | --- | --- |
@@ -31,8 +33,10 @@ Seedance 支持文本、图片、视频、音频参考和首尾帧。`prompt` �
 | Seedance 2.0 Mini | 4–15 或 `-1`，默认 5 | `480p`、`720p`（默认） | 9 / 3 / 3 |
 | Seedance 2.5 | 4–30 或 `-1`，默认 5 | `480p`、`720p`（默认）、`1080p`、`4K` | 30 / 10 / 10 |
 | Seedance 2.5 Flash | 4–30 或 `-1`，默认 `-1` | `480p`、`720p`（默认） | 10 / 5 / 5 |
+| Seedance 2.6 | 4–30 或 `-1`，默认 `-1` | `720p`（默认）、`1080p`、`4K` | 30 / 10 / 10 |
+| Seedance 2.6 Flash | 4–30 或 `-1`，默认 `-1` | `720p`（默认）、`1080p` | 10 / 5 / 5 |
 
-`-1` 表示由模型选择时长。Seedance 2.0、Fast 和 Mini 使用音频参考时，需同时提供图片或视频。Seedance 2.5 和 Flash 支持通过 `options.task_type` 选择任务模式，并通过 `options.video_output_format` 选择 MP4 或 MOV。素材组合、比例、编辑和延长的具体要求见对应模型文档。
+`-1` 表示由模型选择时长。Seedance 2.0、Fast 和 Mini 使用音频参考时，需同时提供图片或视频。Seedance 2.5 和 2.6 系列（含 Flash）支持通过 `options.task_type` 选择任务模式，默认 `auto`，并支持通过 `options.video_output_format` 选择 MP4 或 MOV。素材组合、比例、编辑和延长的具体要求见对应模型文档。
 
 1. 使用 `POST /v1/videos` 提交任务，保存响应中的 `id`。
 2. 使用同一密钥请求 `GET /v1/videos/{id}` [查询任务](/api-reference/videos/retrieve)。
