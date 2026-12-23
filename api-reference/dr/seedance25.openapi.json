@@ -36,7 +36,7 @@
                     {
                         "id"        : "video_example",
                         "object"    : "video",
-                        "model"     : "dr-doubao-seedance-2-5-260628-3",
+                        "model"     : "dr-doubao-seedance-2-5-260628-2",
                         "status"    : "in_progress",
                         "progress"  : 0,
                         "created_at": 1793851200,
@@ -78,7 +78,7 @@
                     {
                         "id"          : "video_example",
                         "object"      : "video",
-                        "model"       : "dr-doubao-seedance-2-5-260628-3",
+                        "model"       : "dr-doubao-seedance-2-5-260628-2",
                         "status"      : "completed",
                         "progress"    : 100,
                         "created_at"  : 1793851200,
@@ -124,7 +124,7 @@
                     {
                         "id"        : "video_example",
                         "object"    : "video",
-                        "model"     : "dr-doubao-seedance-2-5-260628-3",
+                        "model"     : "dr-doubao-seedance-2-5-260628-2",
                         "status"    : "failed",
                         "progress"  : 0,
                         "created_at": 1793851200,
@@ -168,7 +168,7 @@
                     {
                         "id"        : "video_example",
                         "object"    : "video",
-                        "model"     : "dr-doubao-seedance-2-5-260628-3",
+                        "model"     : "dr-doubao-seedance-2-5-260628-2",
                         "status"    : "unknown",
                         "progress"  : 0,
                         "created_at": 1793851200,
@@ -203,7 +203,7 @@
                         "type"     : "string",
                         "minLength": 1,
                         "pattern"  : "\\S",
-                        "const"    : "dr-doubao-seedance-2-5-260628-3"
+                        "const"    : "dr-doubao-seedance-2-5-260628-2"
                     },
                     "prompt"          : {
                         "type"       : "string",
@@ -531,7 +531,7 @@
                                 "text"     : {
                                     "summary": "文生视频",
                                     "value"  : {
-                                        "model"       : "dr-doubao-seedance-2-5-260628-3",
+                                        "model"       : "dr-doubao-seedance-2-5-260628-2",
                                         "prompt"      : "清晨湖面，一只纸船缓缓漂行，镜头平稳推进",
                                         "seconds"     : 5,
                                         "resolution"  : "720p",
@@ -542,7 +542,7 @@
                                 "reference": {
                                     "summary": "参考视频生成",
                                     "value"  : {
-                                        "model"           : "dr-doubao-seedance-2-5-260628-3",
+                                        "model"           : "dr-doubao-seedance-2-5-260628-2",
                                         "prompt"          : "清晨湖面，一只纸船缓缓漂行，镜头平稳推进",
                                         "seconds"         : 5,
                                         "resolution"      : "720p",
@@ -560,7 +560,7 @@
                                 "frames"   : {
                                     "summary": "首尾帧",
                                     "value"  : {
-                                        "model"           : "dr-doubao-seedance-2-5-260628-3",
+                                        "model"           : "dr-doubao-seedance-2-5-260628-2",
                                         "aspect_ratio"    : "media_adaptive",
                                         "input_references": [
                                             {
@@ -580,7 +580,7 @@
                                 "edit"     : {
                                     "summary": "编辑视频",
                                     "value"  : {
-                                        "model"           : "dr-doubao-seedance-2-5-260628-3",
+                                        "model"           : "dr-doubao-seedance-2-5-260628-2",
                                         "seconds"         : -1,
                                         "aspect_ratio"    : "media_adaptive",
                                         "input_references": [
@@ -605,7 +605,7 @@
                                         "value"  : {
                                             "id"        : "video_example",
                                             "object"    : "video",
-                                            "model"     : "dr-doubao-seedance-2-5-260628-3",
+                                            "model"     : "dr-doubao-seedance-2-5-260628-2",
                                             "status"    : "in_progress",
                                             "progress"  : 0,
                                             "created_at": 1793851200,
@@ -617,7 +617,7 @@
                                         "value"  : {
                                             "id"          : "video_example",
                                             "object"      : "video",
-                                            "model"       : "dr-doubao-seedance-2-5-260628-3",
+                                            "model"       : "dr-doubao-seedance-2-5-260628-2",
                                             "status"      : "completed",
                                             "progress"    : 100,
                                             "created_at"  : 1793851200,
@@ -631,7 +631,7 @@
                                         "value"  : {
                                             "id"        : "video_example",
                                             "object"    : "video",
-                                            "model"     : "dr-doubao-seedance-2-5-260628-3",
+                                            "model"     : "dr-doubao-seedance-2-5-260628-2",
                                             "status"    : "failed",
                                             "progress"  : 0,
                                             "created_at": 1793851200,
