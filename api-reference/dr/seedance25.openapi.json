@@ -212,14 +212,17 @@
                         "description": "非空白提示词；与 input_references 至少提供一项。"
                     },
                     "seconds"         : {
-                        "anyOf"      : [ {"const": -1}, {"type": "integer", "minimum": 4, "maximum": 30} ],
-                        "default"    : 5,
-                        "description": "4–30 整数秒或 -1（智能时长），默认 5。"
+                        "anyOf"      : [
+                            {"title": "智能时长", "const": -1, "description": "普通生成时由模型选择时长；视频编辑时跟随源视频时长。被编辑的源视频时长须为 4–30 秒。"},
+                            {"title": "指定时长", "type": "integer", "minimum": 4, "maximum": 30, "description": "手动指定输出时长，适用于允许指定时长的生成任务。"}
+                        ],
+                        "default"    : -1,
+                        "description": "输出时长，单位为秒，默认 -1。通过提示词要求编辑视频时（含自动识别的编辑），使用 -1 并将 aspect_ratio 设为 media_adaptive。"
                     },
                     "resolution"      : { "enum": ["480p", "720p", "1080p", "4K"], "default": "720p" },
                     "aspect_ratio"    : {
                         "enum"       : ["16:9", "9:16", "1:1", "21:9", "4:3", "3:4", "media_adaptive"],
-                        "description": "画面比例，省略时不指定。"
+                        "description": "画面比例，省略时不指定。 通过提示词表达编辑意图时，使用 media_adaptive。"
                     },
                     "input_references": {
                         "type"       : "array",
@@ -465,24 +468,6 @@
                                 "aspect_ratio"    : {"const": "media_adaptive"}
                             },
                             "required"  : ["input_references", "aspect_ratio"],
-                            "type"      : "object"
-                        }
-                    },
-                    {
-                        "if"  : {
-                            "properties": {
-                                "options": {
-                                    "properties": { "task_type": {"const": "edit"} },
-                                    "required"  : ["task_type"],
-                                    "type"      : "object"
-                                }
-                            },
-                            "required"  : ["options"],
-                            "type"      : "object"
-                        },
-                        "then": {
-                            "properties": { "seconds": {"const": -1} },
-                            "required"  : ["seconds"],
                             "type"      : "object"
                         }
                     }
