@@ -89,6 +89,8 @@ curl 'https://tokener.jeekmind.com/api/status'
 | `data.usd_exchange_rate` | 美元兑人民币换算汇率 |
 | `data.quota_per_unit` | 每美元对应的额度 |
 
+这两个参数非常稳定，通常不会变动。你可以缓存接口返回的值，在后续查询任务费用时重复使用，并定期刷新缓存。
+
 ## 换算人民币费用
 
 使用任务的消耗额度和接口返回的换算参数计算人民币费用。
