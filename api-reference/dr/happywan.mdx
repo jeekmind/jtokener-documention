@@ -1,0 +1,32 @@
+---
+title: "DR HappyWan"
+description: "支持文本生成视频、首尾帧、参考素材、视频编辑和延长。"
+openapi: "api-reference/dr/happywan.openapi.json POST /v1/videos"
+---
+
+## 参数与素材规则
+
+`model` 使用 `dr-happywan`。`prompt` 和 `input_references` 至少提供一项。
+
+`seconds` 支持 2–45 整数秒或 `-1`（智能时长），默认 `-1`。分辨率支持 `480p`、`720p`、`1080p`，默认 `1080p`。比例支持 `16:9`、`9:16`、`1:1`、`21:9`、`4:3`、`3:4`、`media_adaptive`，默认 `media_adaptive`。
+
+参考图片、视频和音频数量上限分别为 50、10、10，总素材数最多 70。每项提供 `type`（`image`、`video` 或 `audio`）和 HTTP(S) `url`。普通参考的 `role` 默认为 `reference`。参考视频和音频各自累计时长不超过 45 秒。
+
+| 任务模式 | 素材要求 |
+| --- | --- |
+| `auto` | 文本、独立首帧或尾帧、首尾帧 |
+| `reference` | 普通参考图片、视频或音频 |
+| `edit` | 至少一个参考视频，`seconds: -1` 和 `aspect_ratio: media_adaptive` |
+| `extend` | 仅参考视频，`aspect_ratio: media_adaptive` |
+
+首帧和尾帧各最多一张，仅接受图片，且不能与普通参考素材混用。省略 `options.task_type` 时，根据素材用途选择 `auto` 或 `reference`；编辑和延长必须显式指定任务模式。
+
+## 生成选项
+
+`options.video_output_format` 支持 `mp4` 和 `mov`，默认 `mp4`。`options.watermark`、`options.generate_audio`、`options.return_last_frame` 默认分别为 `false`、`true`、`false`。返回的尾帧为 JPEG。
+
+## 查询与下载
+
+使用 `POST /v1/videos` 提交 JSON 请求，保存响应中的 `id`，使用同一技元 API 密钥[查询视频任务](/api-reference/videos/retrieve)。任务完成后通过 `url_path` [下载视频](/api-reference/videos/content)，返回尾帧时通过 `url_path_last_frame` 下载。相对路径需拼接接口基础地址 `https://tokener.jeekmind.com`，并携带同一密钥。
+
+价格请查看[模型广场](https://tokener.jeekmind.com/pricing)。全部模型见 [DR 渠道](/channels/dr)，HTTP 错误见[错误处理](/api-reference/errors)。
