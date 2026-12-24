@@ -16,7 +16,7 @@ openapi: "api-reference/dr/seedance26.openapi.json POST /v1/videos"
 
 首帧和首尾帧模式使用自适应比例。若填写 `aspect_ratio`，请使用 `media_adaptive`。
 
-`options.task_type` 支持 `auto`、`reference`、`edit`、`extend`，默认 `auto`；`options.video_output_format` 支持 `mp4`、`mov`。`edit` 和 `extend` 必须提供参考视频，并使用自适应比例。可以省略 `aspect_ratio` 或填写 `media_adaptive`。编辑时使用 `seconds: -1` 匹配原视频时长，也可以省略 `seconds`；原视频时长须为 4–30 秒。
+`options.task_type` 支持 `auto`、`reference`、`edit`、`extend`；省略时由模型选择任务模式；`options.video_output_format` 支持 `mp4`、`mov`。`edit` 和 `extend` 必须提供参考视频，并使用自适应比例。可以省略 `aspect_ratio` 或填写 `media_adaptive`。编辑时使用 `seconds: -1` 匹配原视频时长，也可以省略 `seconds`；原视频时长须为 4–30 秒。
 
 通过提示词表达视频编辑意图时（包括自动识别的编辑），请使用 `seconds: -1`（默认值），并将 `aspect_ratio` 设为 `media_adaptive`。
 

@@ -6,9 +6,9 @@ openapi: "api-reference/dr/seedance25.openapi.json POST /v1/videos"
 
 ## 参数与素材规则
 
-`model` 使用 `dr-doubao-seedance-2-5-260628-2`。`prompt` 和 `input_references` 至少提供一项。提供提示词时不能仅包含空白字符；提供素材数组时至少包含一项。
+`model` 使用 `dr-doubao-seedance-2-5-260628-2`。普通生成和样片生成至少提供 `prompt` 或 `input_references`。提供提示词时不能仅包含空白字符；提供素材数组时至少包含一项。
 
-`seconds` 支持整数 4–30 秒或 `-1`（智能选择时长），默认 `-1`。分辨率支持 `480p`、`720p`、`1080p`、`4K`，默认 `720p`。比例支持 `16:9`、`9:16`、`1:1`、`21:9`、`4:3`、`3:4`、`media_adaptive`，省略时不指定比例。
+普通生成和样片生成时，`seconds` 支持整数 4–30 秒或 `-1`（智能选择时长），默认 `-1`。分辨率支持 `480p`、`720p`、`1080p`、`4K`，默认 `720p`。比例支持 `16:9`、`9:16`、`1:1`、`21:9`、`4:3`、`3:4`、`media_adaptive`，省略时不指定比例。
 
 参考图片 / 视频 / 音频数量上限为 30 / 10 / 10。每项提供 `type`（`image`、`video` 或 `audio`）和 HTTP(S) `url`。普通参考的 `role` 可省略或填写 `reference`。视频和音频仅支持普通参考；文件大小、编码和时长由模型校验。
 
@@ -16,15 +16,24 @@ openapi: "api-reference/dr/seedance25.openapi.json POST /v1/videos"
 
 首尾帧模式若填写比例，只能使用 `media_adaptive`。
 
-`options.task_type` 支持 `auto`、`reference`、`edit`、`extend`，默认 `auto`；`options.video_output_format` 支持 `mp4`、`mov`。`edit` 和 `extend` 必须提供参考视频并显式指定 `aspect_ratio: "media_adaptive"`。编辑时使用 `seconds: -1` 匹配原视频时长，省略 `seconds` 时也是 `-1`；原视频时长须为 4–30 秒。
+`options.task_type` 支持 `auto`、`reference`、`edit`、`extend`；省略时由模型选择任务模式；`options.video_output_format` 支持 `mp4`、`mov`。`edit` 和 `extend` 必须提供参考视频并显式指定 `aspect_ratio: "media_adaptive"`。编辑时使用 `seconds: -1` 匹配原视频时长，省略 `seconds` 时也是 `-1`；原视频时长须为 4–30 秒。
 
 通过提示词表达视频编辑意图时（包括自动识别的编辑），请使用 `seconds: -1`（默认值），并将 `aspect_ratio` 设为 `media_adaptive`。
 
 ## 生成选项
 
-`options.watermark`、`options.generate_audio` 和 `options.return_last_frame` 均为可选布尔值，默认分别为 `false`、`true` 和 `false`。默认生成与画面同步的音频，不返回尾帧。
+`options.watermark`、`options.generate_audio` 和 `options.return_last_frame` 均为可选布尔值，默认分别为 `false`、`true` 和 `false`。普通生成和样片生成默认生成与画面同步的音频，默认不返回尾帧。
 
 不支持提示词优化、随机种子、Base64 素材或文件直传。请省略不支持的字段；未知字段会被拒绝。示例素材 URL 为占位符，请替换为生成期间持续可访问的地址。
+
+## 样片模式
+
+样片模式适用于 Seedance 2.5 标准版。两步均使用 `POST /v1/videos`。
+
+1. 生成样片时，显式传入 `resolution: "480p"` 并设置 `options.draft: true`。保存提交响应中的 `id`，查询任务直至 `status` 为 `completed`。
+2. 使用相同模型提交成片请求，将样片的公开任务 ID 填入 `options.draft_task_id`，并显式指定 `resolution` 为 `1080p` 或 `4K`。
+
+复用样片时，请省略 `prompt`、`input_references`、`seconds`、`aspect_ratio`、`options.generate_audio` 和 `options.task_type`，并保持 `options.draft` 省略或为 `false`。可以重新设置水印、尾帧开关和输出容器。成片有自己的任务 ID，请使用成片响应中的 `id` 查询和下载。
 
 ## 查询与下载
 
