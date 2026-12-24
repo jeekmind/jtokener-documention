@@ -199,7 +199,7 @@
                 "description"         : "DR HappyWan 标准版视频生成输入。",
                 "type"                : "object",
                 "additionalProperties": false,
-                "required"            : ["model"],
+                "required"            : ["model", "resolution", "seconds", "aspect_ratio"],
                 "properties"          : {
                     "model"           : {"type": "string", "const": "dr-happywan", "description": "模型完整调用名。"},
                     "prompt"          : {
@@ -213,18 +213,15 @@
                             {"const": -1, "title": "智能时长"                                                },
                             {             "title": "指定时长", "type": "integer", "minimum": 2, "maximum": 45}
                         ],
-                        "default"    : -1,
-                        "description": "输出秒数，-1 自动选择，编辑必须使用 -1。"
+                        "description": "必填，单位为秒。传 -1 自动选择时长，编辑时必须传 -1。"
                     },
                     "resolution"      : {
                         "enum"       : ["480p", "720p", "1080p"],
-                        "default"    : "1080p",
                         "description": "输出分辨率。"
                     },
                     "aspect_ratio"    : {
                         "enum"       : ["16:9", "9:16", "1:1", "21:9", "4:3", "3:4", "media_adaptive"],
-                        "default"    : "media_adaptive",
-                        "description": "输出宽高比，编辑和延长须使用 media_adaptive。"
+                        "description": "输出宽高比。编辑和延长时必须传 media_adaptive。"
                     },
                     "input_references": {
                         "type"       : "array",
@@ -537,6 +534,8 @@
                                     "summary": "首尾帧",
                                     "value"  : {
                                         "model"           : "dr-happywan",
+                                        "resolution": "720p",
+                                        "seconds": -1,
                                         "aspect_ratio"    : "media_adaptive",
                                         "input_references": [
                                             {
@@ -557,6 +556,7 @@
                                     "summary": "编辑视频",
                                     "value"  : {
                                         "model"           : "dr-happywan",
+                                        "resolution": "720p",
                                         "seconds"         : -1,
                                         "aspect_ratio"    : "media_adaptive",
                                         "input_references": [
@@ -569,6 +569,8 @@
                                     "summary": "延长视频",
                                     "value"  : {
                                         "model"           : "dr-happywan",
+                                        "resolution": "720p",
+                                        "aspect_ratio": "media_adaptive",
                                         "input_references": [
                                             {"type": "video", "url": "https://example.com/reference.mp4"}
                                         ],

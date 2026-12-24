@@ -12,13 +12,13 @@ openapi: "api-reference/dr/seedream55.openapi.json POST /v1/images/edits"
 
 `images` 必填，支持 1–10 张参考图。每项使用 `{"image_url": "https://example.com/source.png"}`，接受 HTTP(S) URL 或 Base64 图片 data URL，例如 `data:image/png;base64,...`。每个 `image_url` 最多 20,971,520 个字符。示例地址为占位符，调用前请替换为实际图片地址。
 
-本接口不支持 `file_id`、multipart 文件上传、`mask` 或顶层 `image` 字段。
+请使用 JSON 提交请求。接口会忽略额外传入的 `file_id`、`mask` 和顶层 `image`，每项参考图仍须提供有效的 `image_url`。
 
-`size` 默认 `2048x2048`，使用 `宽x高` 格式。宽高必须为不带前导零的正整数，各最多 5 位；总像素必须为 921,600–8,294,400，宽高比必须在 1/16–16 之间。不接受 `watermark` 参数。
+`size` 默认 `2048x2048`，使用 `宽x高` 格式。宽高必须为不带前导零的正整数，各最多 5 位；总像素必须为 921,600–8,294,400，宽高比必须在 1/16–16 之间。请求中的 `watermark` 会被忽略。
 
 `output_format` 支持 `png`、`jpeg`。`background` 支持 `auto`、`transparent`、`opaque`；透明背景仅支持 PNG，省略输出格式时使用 PNG。
 
-每次仅输出一张图片。不支持多图输出、流式响应或未列出的参数。
+每次仅输出一张图片。接口会忽略 `n`、`stream`、`safety_identifier` 等未定义的参数。
 
 编辑入口不接受 `response_format`。
 

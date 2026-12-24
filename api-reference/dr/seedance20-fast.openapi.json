@@ -235,17 +235,15 @@
                             {"title": "智能时长", "const": -1, "description": "普通生成时由模型选择时长；视频编辑时跟随源视频时长。"},
                             {"title": "指定时长", "type": "integer", "minimum": 4, "maximum": 15, "description": "手动指定输出时长，适用于允许指定时长的生成任务。"}
                         ],
-                        "default"    : -1,
-                        "description": "输出时长，单位为秒，默认 -1。通过提示词要求编辑视频时（含自动识别的编辑），使用 -1 并将 aspect_ratio 设为 media_adaptive。"
+                        "description": "必填，单位为秒。传 -1 选择智能时长。通过提示词要求编辑视频时（含自动识别的编辑），使用 -1 并将 aspect_ratio 设为 media_adaptive。"
                     },
                     "resolution"      : {
                         "enum"       : ["480p", "720p"],
-                        "default"    : "720p",
-                        "description": "输出分辨率，默认 720p。"
+                        "description": "输出分辨率，必填。"
                     },
                     "aspect_ratio"    : {
                         "enum"       : ["16:9", "9:16", "1:1", "21:9", "4:3", "3:4", "media_adaptive"],
-                        "description": "画面比例，省略时使用自适应比例。 通过提示词表达编辑意图时，使用 media_adaptive。"
+                        "description": "输出宽高比。通过提示词要求编辑视频时，请传 media_adaptive。"
                     },
                     "input_references": {
                         "type": "array",
@@ -265,7 +263,7 @@
                         "description"         : "watermark 默认 false；generate_audio 默认 true；return_last_frame 默认 false。"
                     }
                 },
-                "required"            : ["model"],
+                "required"            : ["model", "resolution", "seconds", "aspect_ratio"],
                 "allOf"               : [
                     {
                         "properties": {
@@ -557,6 +555,8 @@
                                     "summary": "首尾帧",
                                     "value"  : {
                                         "model"           : "dr-seedance-2.0-fast",
+                                        "resolution": "720p",
+                                        "seconds": -1,
                                         "aspect_ratio"    : "media_adaptive",
                                         "input_references": [
                                             {

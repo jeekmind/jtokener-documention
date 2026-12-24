@@ -10,11 +10,11 @@ openapi: "api-reference/dr/seedream55.openapi.json POST /v1/images/generations"
 
 `model` 使用 `dr-seedream-5-5`。`prompt` 最多 32000 个字符，必填，不能仅包含空白字符。文生图入口不接受 `image` 或 `images`；需要参考图时，使用[编辑图片](/api-reference/dr/seedream55-edits)。
 
-`size` 使用 `宽x高` 格式，例如 `2048x2048`，默认也是该值。宽高必须为不带前导零的正整数，各最多 5 位；总像素必须为 921,600–8,294,400，宽高比必须在 1/16–16 之间。不支持 `auto`、`2K` 等尺寸别名。不接受 `watermark` 参数。
+`size` 使用 `宽x高` 格式，例如 `2048x2048`，默认也是该值。宽高必须为不带前导零的正整数，各最多 5 位；总像素必须为 921,600–8,294,400，宽高比必须在 1/16–16 之间。不支持 `auto`、`2K` 等尺寸别名。请求中的 `watermark` 会被忽略。
 
 `output_format` 支持 `png`、`jpeg`。`background` 支持 `auto`、`transparent`、`opaque`；透明背景仅支持 PNG，省略输出格式时使用 PNG。
 
-每次仅输出一张图片。不支持多图输出、流式响应或未列出的参数。
+每次仅输出一张图片。接口会忽略 `n`、`stream`、`safety_identifier` 等未定义的参数。
 
 `response_format` 支持 `url` 或 `b64_json`。选择 `b64_json` 时，从 `data[].b64_json` 读取 Base64 内容并解码保存图片。
 

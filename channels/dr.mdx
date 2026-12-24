@@ -29,15 +29,15 @@ Seedance 支持文本、图片、视频、音频参考和首尾帧。`prompt` �
 
 | 模型 | 时长（秒） | 分辨率 | 参考图片 / 视频 / 音频上限 |
 | --- | --- | --- | --- |
-| Seedance 2.0 | 4–15 或 `-1`，默认 `-1` | `480p`、`720p`（默认）、`1080p`、`4K` | 9 / 3 / 3 |
-| Seedance 2.0 Fast | 4–15 或 `-1`，默认 `-1` | `480p`、`720p`（默认） | 9 / 3 / 3 |
-| Seedance 2.0 Mini | 4–15 或 `-1`，默认 `-1` | `480p`、`720p`（默认） | 9 / 3 / 3 |
-| Seedance 2.5 | 4–30 或 `-1`，默认 `-1` | `480p`、`720p`（默认）、`1080p`、`4K` | 30 / 10 / 10 |
-| Seedance 2.5 Flash | 4–30 或 `-1`，默认 `-1` | `480p`、`720p`（默认） | 10 / 5 / 5 |
-| Seedance 2.6 | 4–30 或 `-1`，默认 `-1` | `720p`（默认）、`1080p`、`4K` | 30 / 10 / 10 |
-| Seedance 2.6 Flash | 4–30 或 `-1`，默认 `-1` | `720p`（默认）、`1080p` | 10 / 5 / 5 |
+| Seedance 2.0 | 4–15 或 `-1` | `480p`、`720p`、`1080p`、`4K` | 9 / 3 / 3 |
+| Seedance 2.0 Fast | 4–15 或 `-1` | `480p`、`720p` | 9 / 3 / 3 |
+| Seedance 2.0 Mini | 4–15 或 `-1` | `480p`、`720p` | 9 / 3 / 3 |
+| Seedance 2.5 | 4–30 或 `-1` | `480p`、`720p`、`1080p`、`4K` | 30 / 10 / 10 |
+| Seedance 2.5 Flash | 4–30 或 `-1` | `480p`、`720p` | 10 / 5 / 5 |
+| Seedance 2.6 | 4–30 或 `-1` | `720p`、`1080p`、`4K` | 30 / 10 / 10 |
+| Seedance 2.6 Flash | 4–30 或 `-1` | `720p`、`1080p` | 10 / 5 / 5 |
 
-`-1` 表示由模型选择时长。Seedance 2.0、Fast 和 Mini 使用音频参考时，需同时提供图片或视频。Seedance 2.5 和 2.6 系列（含 Flash）支持通过 `options.task_type` 选择任务模式，并支持通过 `options.video_output_format` 选择 MP4 或 MOV。素材组合、比例、编辑和延长的具体要求见对应模型文档。
+所有 DR 视频请求都必须填写 `resolution`。普通生成和创建样片还必须填写 `seconds` 和 `aspect_ratio`。传 `seconds: -1` 让模型选择时长，传 `aspect_ratio: "media_adaptive"` 让模型自适应宽高比。复用样片生成成片时必须省略这两个字段。Seedance 2.0、Fast 和 Mini 使用音频参考时，需同时提供图片或视频。Seedance 2.5 和 2.6 系列（含 Flash）支持通过 `options.task_type` 选择任务模式，并支持通过 `options.video_output_format` 选择 MP4 或 MOV，默认 MP4。素材组合、比例、编辑和延长的具体要求见对应模型文档。
 
 [Seedance 2.5 标准版](/api-reference/dr/seedance25#样片模式)支持先生成 480p 样片，再使用样片任务 ID 生成 1080p 或 4K 成片。
 
@@ -53,13 +53,13 @@ Seedance 支持文本、图片、视频、音频参考和首尾帧。`prompt` �
 
 ## HappyWan 视频生成
 
-HappyWan 支持 2–45 秒或智能时长（默认），默认 1080p，支持文本、首尾帧、参考素材、编辑和延长。参考图片、视频和音频上限分别为 50、10、10。详见 [DR HappyWan](/api-reference/dr/happywan)。
+HappyWan 支持文本、首尾帧、参考素材、编辑和延长。请填写 `seconds`（2–45 整数秒或 `-1`）、`resolution`（`480p`、`720p` 或 `1080p`）和 `aspect_ratio`（编辑和延长时须填 `media_adaptive`）。参考图片、视频和音频上限分别为 50、10、10。详见 [DR HappyWan](/api-reference/dr/happywan)。
 
 ## 图片生成与编辑
 
 Seedream 5.5 使用同步接口。请求完成后返回 HTTP `200`，从 `data[].url` 或 `data[].b64_json` 获取图片结果，`task.task_id` 为本次图片任务的公开 ID，无需轮询任务。
 
-生成图片时省略 `images`；编辑图片时必须提供 1–10 张 HTTP(S) URL 或 Base64 data URL 参考图。默认输出尺寸为 `2048x2048`，每次输出一张图片。生成入口支持 URL 或 Base64 响应；编辑入口不接受 `response_format`。支持 PNG/JPEG 输出和透明背景（仅 PNG），不接受图片 `watermark`。总像素须为 921,600–8,294,400，宽高比为 1/16–16。不支持文件上传或流式响应。
+生成图片时省略 `images`；编辑图片时必须提供 1–10 张 HTTP(S) URL 或 Base64 data URL 参考图。默认输出尺寸为 `2048x2048`，每次输出一张图片。生成入口支持 URL 或 Base64 响应；编辑入口不接受 `response_format`。支持 PNG/JPEG 输出和透明背景（仅 PNG），图片 `watermark` 会被忽略。总像素须为 921,600–8,294,400，宽高比为 1/16–16。不支持文件上传或流式响应。
 
 请求参数和示例见[生成图片](/api-reference/dr/seedream55)与[编辑图片](/api-reference/dr/seedream55-edits)。请及时下载并保存图片，链接不保证长期有效。
 

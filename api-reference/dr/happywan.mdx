@@ -8,7 +8,9 @@ openapi: "api-reference/dr/happywan.openapi.json POST /v1/videos"
 
 `model` 使用 `dr-happywan`。`prompt` 和 `input_references` 至少提供一项。
 
-`seconds` 支持 2–45 整数秒或 `-1`（智能时长），默认 `-1`。分辨率支持 `480p`、`720p`、`1080p`，默认 `1080p`。比例支持 `16:9`、`9:16`、`1:1`、`21:9`、`4:3`、`3:4`、`media_adaptive`，默认 `media_adaptive`。
+必须填写 `seconds`、`resolution` 和 `aspect_ratio`。
+
+`seconds` 支持 2–45 整数秒或 `-1`（智能时长）。`resolution` 支持 `480p`、`720p`、`1080p`。`aspect_ratio` 支持 `16:9`、`9:16`、`1:1`、`21:9`、`4:3`、`3:4`、`media_adaptive`。
 
 参考图片、视频和音频数量上限分别为 50、10、10，总素材数最多 70。每项提供 `type`（`image`、`video` 或 `audio`）和 HTTP(S) `url`。普通参考的 `role` 默认为 `reference`。参考视频和音频各自累计时长不超过 45 秒。
 
